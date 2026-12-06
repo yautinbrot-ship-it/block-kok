@@ -18,20 +18,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses > /dev/null || true
-
-      - name: Setup Gradle 8.7
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-
-      - name: Convert Icon and Generate Project
+      - name: Build Signed APK and AAB with Custom Icon
         run: |
-          pip install --quiet pillow
+          rm -rf android-app output
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-pil unzip curl
+
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          SDKMGR=$(find "$ANDROID_HOME" -name sdkmanager -print -quit)
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          yes | "$SDKMGR" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+
           mkdir -p android-app/app/src/main/java/com/yautin/blockkok
           mkdir -p android-app/app/src/main/res/mipmap-mdpi
           mkdir -p android-app/app/src/main/res/mipmap-hdpi
@@ -39,15 +37,9 @@ jobs:
           mkdir -p android-app/app/src/main/res/mipmap-xxhdpi
           mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
 
-          python3 -c '
-          from PIL import Image
-          im = Image.open("icon.png").convert("RGBA")
-          sizes = {"mdpi":48, "hdpi":72, "xhdpi":96, "xxhdpi":144, "xxxhdpi":192}
-          for k, s in sizes.items():
-              out = im.resize((s, s), Image.Resampling.LANCZOS)
-              out.save(f"android-app/app/src/main/res/mipmap-{k}/ic_launcher.png", "PNG")
-              out.save(f"android-app/app/src/main/res/mipmap-{k}/ic_launcher_round.png", "PNG")
-          '
+          python3 -c 'from PIL import Image; im=Image.open("icon.png").convert("RGBA"); [im.resize((s,s)).save(f"android-app/app/src/main/res/mipmap-{k}/ic_launcher{r}.png","PNG") for k,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)] for r in ["","_round"]]'
+
+          echo "sdk.dir=$ANDROID_HOME" > android-app/local.properties
 
           cat << 'EOF' > android-app/settings.gradle
           pluginManagement {
@@ -93,8 +85,8 @@ jobs:
                   applicationId "com.yautin.blockkok"
                   minSdk 24
                   targetSdk 34
-                  versionCode 4
-                  versionName "4.0"
+                  versionCode 5
+                  versionName "5.0"
               }
               signingConfigs {
                   release {
@@ -110,6 +102,10 @@ jobs:
                       minifyEnabled false
                   }
               }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
           }
           EOF
 
@@ -124,7 +120,7 @@ jobs:
                   android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
                   <activity
-                      android:name=".MainActivity"
+                      android:name="com.yautin.blockkok.MainActivity"
                       android:exported="true"
                       android:screenOrientation="portrait"
                       android:configChanges="orientation|screenSize|keyboardHidden">
@@ -201,13 +197,15 @@ jobs:
           }
           EOF
 
-      - name: Build Signed APK and AAB
-        working-directory: android-app
-        run: |
-          gradle assembleRelease bundleRelease --no-daemon
+          curl -sSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+
+          cd android-app
+          /tmp/gradle-8.7/bin/gradle assembleRelease bundleRelease --no-daemon
+
           mkdir -p ../output
-          cp app/build/outputs/apk/release/app-release.apk ../output/Block-Kok-Fullscreen.apk
-          cp app/build/outputs/bundle/release/app-release.aab ../output/Block-Kok-GooglePlay.aab
+          cp app/build/outputs/apk/release/*.apk ../output/Block-Kok-Fullscreen.apk
+          cp app/build/outputs/bundle/release/*.aab ../output/Block-Kok-GooglePlay.aab
           cp release-key.keystore ../output/release-key.keystore
 
       - name: Upload Ultra Package
