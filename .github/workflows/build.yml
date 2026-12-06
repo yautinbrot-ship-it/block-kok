@@ -21,36 +21,60 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Generate Android Fullscreen Project & Inject Real Icon
+      - name: Accept Android SDK Licenses
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Project and Inject Icon
         run: |
-          sudo apt-get update && sudo apt-get install -y imagemagick
+          python3 - << 'PYEOF'
+          import os, subprocess
 
-          mkdir -p android-app/app/src/main/java/com/yautin/blockkok
-          mkdir -p android-app/app/src/main/res/values
-          mkdir -p android-app/app/src/main/res/mipmap-mdpi
-          mkdir -p android-app/app/src/main/res/mipmap-hdpi
-          mkdir -p android-app/app/src/main/res/mipmap-xhdpi
-          mkdir -p android-app/app/src/main/res/mipmap-xxhdpi
-          mkdir -p android-app/app/src/main/res/mipmap-xxxhdpi
+          base = "android-app/app/src/main"
+          os.makedirs(f"{base}/java/com/yautin/blockkok", exist_ok=True)
+          for d in ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]:
+              os.makedirs(f"{base}/res/mipmap-{d}", exist_ok=True)
 
-          # 自動將倉庫根目錄嘅 icon.png (即使原本係 JPG) 轉成真正標準 PNG 並縮放至全部 Android 圖示尺寸
-          if [ -f "icon.png" ]; then
-            convert "icon.png" -resize 48x48 PNG32:android-app/app/src/main/res/mipmap-mdpi/ic_launcher.png
-            convert "icon.png" -resize 72x72 PNG32:android-app/app/src/main/res/mipmap-hdpi/ic_launcher.png
-            convert "icon.png" -resize 96x96 PNG32:android-app/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-            convert "icon.png" -resize 144x144 PNG32:android-app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-            convert "icon.png" -resize 192x192 PNG32:android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-            cp android-app/app/src/main/res/mipmap-mdpi/ic_launcher.png android-app/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
-            cp android-app/app/src/main/res/mipmap-hdpi/ic_launcher.png android-app/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
-            cp android-app/app/src/main/res/mipmap-xhdpi/ic_launcher.png android-app/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
-            cp android-app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png android-app/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
-            cp android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
-          else
-            echo "icon.png not found!"
-            exit 1
-          fi
+          icon_java = """
+          import java.awt.*;
+          import java.awt.image.BufferedImage;
+          import java.io.File;
+          import javax.imageio.ImageIO;
 
-          cat << 'EOF' > android-app/settings.gradle
+          public class IconConv {
+              public static void main(String[] args) throws Exception {
+                  File srcFile = new File("icon.png");
+                  if (!srcFile.exists()) throw new RuntimeException("icon.png missing in repo root");
+                  BufferedImage src = ImageIO.read(srcFile);
+                  if (src == null) throw new RuntimeException("Cannot read icon.png image data");
+                  String[] dirs = {"mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"};
+                  int[] sizes = {48, 72, 96, 144, 192};
+                  for (int i = 0; i < dirs.length; i++) {
+                      int s = sizes[i];
+                      BufferedImage out = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+                      Graphics2D g = out.createGraphics();
+                      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                      g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                      g.drawImage(src, 0, 0, s, s, null);
+                      g.dispose();
+                      File dir = new File("android-app/app/src/main/res/mipmap-" + dirs[i]);
+                      ImageIO.write(out, "PNG", new File(dir, "ic_launcher.png"));
+                      ImageIO.write(out, "PNG", new File(dir, "ic_launcher_round.png"));
+                  }
+              }
+          }
+          """.strip()
+
+          with open("IconConv.java", "w", encoding="utf-8") as f:
+              f.write(icon_java)
+          subprocess.run(["java", "-Djava.awt.headless=true", "IconConv.java"], check=True)
+
+          settings_gradle = """
           pluginManagement {
               repositories {
                   google()
@@ -67,27 +91,20 @@ jobs:
           }
           rootProject.name = "BlockKok"
           include ':app'
-          EOF
+          """.strip()
 
-          cat << 'EOF' > android-app/build.gradle
+          root_gradle = """
           plugins {
-              id 'com.android.application' version '8.2.2' apply false
+              id 'com.android.application' version '8.4.2' apply false
           }
-          EOF
+          """.strip()
 
-          cat << 'EOF' > android-app/gradle.properties
+          gradle_props = """
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
           android.useAndroidX=true
-          EOF
+          """.strip()
 
-          # 產生或重用簽名 Keystore
-          if [ -f "release-key.keystore" ]; then
-            cp release-key.keystore android-app/release-key.keystore
-          else
-            keytool -genkey -v -keystore android-app/release-key.keystore -alias blockkok -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=YauTin, OU=Game, O=TinStudio, L=HK, S=HK, C=HK"
-          fi
-
-          cat << 'EOF' > android-app/app/build.gradle
+          app_gradle = """
           plugins {
               id 'com.android.application'
           }
@@ -99,8 +116,8 @@ jobs:
                   applicationId "com.yautin.blockkok"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "3.0"
               }
               signingConfigs {
                   release {
@@ -117,10 +134,9 @@ jobs:
                   }
               }
           }
-          EOF
+          """.strip()
 
-          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
+          manifest_xml = """<?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <application
@@ -140,13 +156,13 @@ jobs:
                       </intent-filter>
                   </activity>
               </application>
-          </manifest>
-          EOF
+          </manifest>""".strip()
 
-          cat << 'EOF' > android-app/app/src/main/java/com/yautin/blockkok/MainActivity.java
+          main_java = """
           package com.yautin.blockkok;
 
           import android.app.Activity;
+          import android.graphics.Color;
           import android.os.Bundle;
           import android.view.View;
           import android.view.Window;
@@ -176,6 +192,7 @@ jobs:
                   );
 
                   webView = new WebView(this);
+                  webView.setBackgroundColor(Color.parseColor("#3e60c4"));
                   WebSettings ws = webView.getSettings();
                   ws.setJavaScriptEnabled(true);
                   ws.setDomStorageEnabled(true);
@@ -203,13 +220,29 @@ jobs:
                   }
               }
           }
-          EOF
+          """.strip()
 
-      - name: Build Signed APK & AAB with Gradle 8.5
+          with open("android-app/settings.gradle", "w", encoding="utf-8") as f: f.write(settings_gradle)
+          with open("android-app/build.gradle", "w", encoding="utf-8") as f: f.write(root_gradle)
+          with open("android-app/gradle.properties", "w", encoding="utf-8") as f: f.write(gradle_props)
+          with open("android-app/app/build.gradle", "w", encoding="utf-8") as f: f.write(app_gradle)
+          with open(f"{base}/AndroidManifest.xml", "w", encoding="utf-8") as f: f.write(manifest_xml)
+          with open(f"{base}/java/com/yautin/blockkok/MainActivity.java", "w", encoding="utf-8") as f: f.write(main_java)
+
+          subprocess.run([
+              "keytool", "-genkeypair", "-v",
+              "-keystore", "android-app/release-key.keystore",
+              "-alias", "blockkok",
+              "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
+              "-storepass", "123456", "-keypass", "123456",
+              "-dname", "CN=YauTin, OU=Game, O=TinStudio, L=HK, S=HK, C=HK"
+          ], check=True)
+          PYEOF
+
+      - name: Build Signed APK and AAB
+        working-directory: android-app
         run: |
-          gradle -v || true
-          cd android-app
-          gradle assembleRelease bundleRelease
+          gradle assembleRelease bundleRelease --no-daemon
           mkdir -p ../output
           cp app/build/outputs/apk/release/app-release.apk ../output/Block-Kok-Fullscreen.apk
           cp app/build/outputs/bundle/release/app-release.aab ../output/Block-Kok-GooglePlay.aab
