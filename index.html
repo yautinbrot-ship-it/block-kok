@@ -7,30 +7,32 @@
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     :root {
-      --bg: #101636;
-      --panel: #1a2250;
-      --panel-border: rgba(255, 255, 255, 0.12);
-      --text: #ffffff;
-      --subtext: #9fb0df;
-      --box-bg: #0e1433;
-      --box-border: rgba(255, 255, 255, 0.15);
-      --board-bg: #0b1029;
-      --cell-bg: #1b2557;
-      --accent: #6353ec;
-      --btn-grad: linear-gradient(90deg, #ff9f1a, #ff4757);
+      /* 還原圖片經典皇室鮮藍配色 */
+      --bg-top: #4466c9;
+      --bg-bottom: #3350ad;
+      --board-bg: #131d42;
+      --board-border: #0b122b;
+      --grid-line: #1d2b5c;
+      --text-main: #ffffff;
+      --subtext: #cbd7ff;
+      --pill-bg: rgba(16, 27, 68, 0.48);
+      --modal-bg: #1e2c63;
+      --input-bg: #121c44;
+      --input-border: rgba(255, 255, 255, 0.2);
     }
 
     body.light-mode {
-      --bg: #eef2fa;
-      --panel: #ffffff;
-      --panel-border: rgba(18, 24, 59, 0.1);
-      --text: #161d42;
-      --subtext: #5d6794;
-      --box-bg: #f1f4fb;
-      --box-border: rgba(18, 24, 59, 0.15);
-      --board-bg: #cfd8ec;
-      --cell-bg: #e5ecf9;
-      --accent: #5243d6;
+      --bg-top: #f5f8ff;
+      --bg-bottom: #e3ebfb;
+      --board-bg: #cfd9f0;
+      --board-border: #aebde0;
+      --grid-line: #dce4f7;
+      --text-main: #1c2854;
+      --subtext: #536296;
+      --pill-bg: rgba(28, 40, 84, 0.1);
+      --modal-bg: #ffffff;
+      --input-bg: #edf1fb;
+      --input-border: rgba(28, 40, 84, 0.18);
     }
 
     * {
@@ -43,117 +45,80 @@
       user-select: text;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang HK", "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+    }
+
+    /* ====== 登入畫面 ====== */
+    #authScreen {
+      height: 100%;
       display: flex;
       justify-content: center;
       align-items: center;
-      overflow-x: hidden;
-      transition: background 0.25s, color 0.25s;
+      padding: 18px;
     }
 
-    .app-wrap {
+    .auth-card {
       width: 100%;
-      max-width: 420px;
-      padding: 12px 14px;
-      position: relative;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--panel-border);
+      max-width: 390px;
+      background: var(--modal-bg);
+      border: 1px solid var(--input-border);
       border-radius: 24px;
-      padding: 18px 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-      position: relative;
+      padding: 22px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
 
-    .header-row {
+    .auth-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      min-width: 0;
     }
 
-    .app-logo {
-      width: 40px;
-      height: 40px;
+    .logo-3d {
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #ff9f1a, #ff4757);
+      background: linear-gradient(135deg, #ffcc29, #ff4757);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 3px;
-      padding: 7px;
-      box-shadow: 0 4px 12px rgba(255, 71, 87, 0.35);
-      flex-shrink: 0;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      padding: 8px;
+      box-shadow: 0 5px 14px rgba(255, 71, 87, 0.4);
     }
 
-    .app-logo span {
+    .logo-3d span {
+      border-radius: 3px;
       background: #fff;
-      border-radius: 2px;
+      box-shadow: inset -2px -2px 0 rgba(0,0,0,0.2);
     }
 
-    .brand-title {
-      font-size: 19px;
-      font-weight: 800;
-      margin: 0;
-      white-space: nowrap;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--subtext);
-      margin: 2px 0 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .top-controls {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .pill-btn {
-      background: var(--box-bg);
-      color: var(--text);
-      border: 1px solid var(--box-border);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* 登入畫面 */
     .field-label {
       display: block;
       font-size: 13px;
       color: var(--subtext);
       margin-bottom: 6px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .input-box {
       width: 100%;
-      background: var(--box-bg);
-      color: var(--text);
-      border: 1.5px solid var(--box-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1.5px solid var(--input-border);
       border-radius: 13px;
       padding: 12px 14px;
       font-size: 15px;
@@ -161,7 +126,7 @@
     }
 
     .input-box:focus {
-      border-color: #ff9f1a;
+      border-color: #ffcc29;
     }
 
     .otp-row {
@@ -170,15 +135,22 @@
     }
 
     .send-btn {
-      background: var(--accent);
+      background: #00c6ff;
+      background: linear-gradient(180deg, #33d9ff, #0099e6);
       color: #fff;
       border: none;
       border-radius: 13px;
       padding: 0 15px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      box-shadow: 0 4px 0 #006da8;
+    }
+
+    .send-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #006da8;
     }
 
     .send-btn:disabled {
@@ -194,15 +166,8 @@
       color: var(--subtext);
     }
 
-    .privacy-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: #ff7f50;
-      cursor: pointer;
-    }
-
     .link-btn {
-      color: #ff9f1a;
+      color: #ffd32a;
       text-decoration: underline;
       cursor: pointer;
       font-weight: 700;
@@ -210,6 +175,10 @@
       border: none;
       padding: 0;
       font-size: inherit;
+    }
+
+    body.light-mode .link-btn {
+      color: #3350ad;
     }
 
     .status-msg {
@@ -223,141 +192,194 @@
 
     .status-msg.error {
       display: block;
-      background: rgba(255, 71, 87, 0.15);
-      border: 1px solid rgba(255, 71, 87, 0.45);
-      color: #ff6b81;
+      background: rgba(255, 71, 87, 0.2);
+      border: 1px solid #ff6b81;
+      color: #ff9aa8;
+    }
+
+    body.light-mode .status-msg.error {
+      color: #d63031;
     }
 
     .status-msg.success {
       display: block;
-      background: rgba(46, 213, 115, 0.15);
-      border: 1px solid rgba(46, 213, 115, 0.45);
-      color: #2ed573;
+      background: rgba(46, 213, 115, 0.2);
+      border: 1px solid #2ed573;
+      color: #7bed9f;
+    }
+
+    body.light-mode .status-msg.success {
+      color: #10ac84;
     }
 
     .main-btn {
       width: 100%;
-      margin-top: 14px;
+      margin-top: 16px;
       padding: 14px;
       border: none;
-      border-radius: 14px;
-      background: var(--btn-grad);
+      border-radius: 15px;
+      background: linear-gradient(180deg, #ffbe2e 0%, #ff7b1c 100%);
       color: #fff;
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(255, 71, 87, 0.32);
+      box-shadow: 0 5px 0 #c94e00, 0 10px 20px rgba(0, 0, 0, 0.25);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
     }
 
-    /* 遊戲畫面 */
+    .main-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c94e00;
+    }
+
+    /* ====== 1:1 還原參考圖全螢幕遊戲介面 ====== */
     #gameScreen {
       display: none;
+      width: 100%;
+      max-width: 460px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .score-banner {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      background: var(--box-bg);
-      border: 1px solid var(--box-border);
-      border-radius: 16px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-    }
-
-    .score-col span {
-      display: block;
-      font-size: 11px;
-      color: var(--subtext);
-      margin-bottom: 2px;
-    }
-
-    .score-col strong {
-      font-size: 24px;
-      font-weight: 900;
-      display: inline-block;
-      transition: transform 0.18s ease;
-    }
-
-    .score-col strong.bump {
-      transform: scale(1.25);
-      color: #ffa502;
-    }
-
-    .combo-badge {
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 159, 26, 0.18);
-      color: #ffa502;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    /* 好友對局專區 */
-    .battle-bar {
+    /* 頂部：左上金盃最高分 + 右上齒輪設定 */
+    .top-hud {
       display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
+      justify-content: space-between;
       align-items: center;
+      width: 100%;
     }
 
-    .action-btn {
-      background: var(--box-bg);
-      color: var(--text);
-      border: 1px solid var(--box-border);
-      border-radius: 11px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 700;
+    .best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--pill-bg);
+      padding: 5px 14px 5px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 20px;
+      color: #ffc82c;
+      letter-spacing: 0.5px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    body.light-mode .best-pill {
+      color: #e67e22;
+    }
+
+    .trophy-svg {
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+    }
+
+    .gear-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: #dce6ff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      padding: 0;
     }
 
-    .action-btn.highlight {
-      background: var(--accent);
-      color: #fff;
-      border-color: transparent;
+    body.light-mode .gear-btn {
+      color: #3b59b6;
     }
 
-    .battle-status {
+    .gear-btn svg {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.28));
+      transition: transform 0.25s ease;
+    }
+
+    .gear-btn:active svg {
+      transform: rotate(60deg);
+    }
+
+    .gear-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ff3b30;
+      border: 2px solid var(--bg-top);
+    }
+
+    /* 對局狀態條（僅好友對局時出現） */
+    .battle-strip {
       display: none;
       justify-content: space-between;
       align-items: center;
-      background: rgba(99, 83, 236, 0.18);
-      border: 1px solid rgba(99, 83, 236, 0.5);
-      border-radius: 12px;
-      padding: 7px 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      font-weight: 700;
+      background: rgba(15, 25, 66, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 4px;
     }
 
-    .battle-status.active {
+    .battle-strip.active {
       display: flex;
     }
 
-    /* 標準 8x8 棋盤與儀式感特效 */
+    /* 中央超大字目前分數 */
+    .center-score-wrap {
+      text-align: center;
+      margin: 2px 0;
+      position: relative;
+    }
+
+    .big-score {
+      font-size: 54px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 1px;
+      color: var(--text-main);
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      display: inline-block;
+      transition: transform 0.16s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .big-score.bump {
+      transform: scale(1.22);
+      color: #ffeaa7;
+    }
+
+    body.light-mode .big-score.bump {
+      color: #ff7b1c;
+    }
+
+    /* 8x8 緊湊深藍棋盤（1:1 跟足截圖比例） */
     .board-stage {
       position: relative;
-      margin-bottom: 14px;
+      width: 100%;
     }
 
     .board {
       display: grid;
       grid-template-columns: repeat(8, 1fr);
       grid-template-rows: repeat(8, 1fr);
-      gap: 4px;
-      background: var(--board-bg);
-      padding: 7px;
-      border-radius: 16px;
+      gap: 2px;
+      background: var(--grid-line);
+      border: 5px solid var(--board-border);
+      border-radius: 8px;
       width: 100%;
       aspect-ratio: 1 / 1;
       touch-action: none;
-      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.35);
-      transition: transform 0.1s;
+      box-shadow: 0 12px 30px rgba(8, 14, 38, 0.48);
     }
 
     .board.shake {
@@ -366,130 +388,148 @@
 
     @keyframes boardShake {
       0%, 100% { transform: translate(0, 0); }
-      20% { transform: translate(-4px, 3px); }
-      40% { transform: translate(4px, -3px); }
+      20% { transform: translate(-5px, 3px); }
+      40% { transform: translate(5px, -3px); }
       60% { transform: translate(-3px, -2px); }
       80% { transform: translate(3px, 2px); }
     }
 
     .cell {
-      background: var(--cell-bg);
-      border-radius: 5px;
+      background: var(--board-bg);
       position: relative;
-      transition: background 0.12s, transform 0.15s;
+      border-radius: 2px;
     }
 
-    .cell.filled {
-      box-shadow:
-        inset 0 3px 3px rgba(255, 255, 255, 0.44),
-        inset 0 -3px 4px rgba(0, 0, 0, 0.34);
+    /* 真實 3D 四邊立體斜角方塊（還原圖片立體感） */
+    .bevel-block {
+      background: var(--c-main);
+      border-top: 5px solid var(--c-light);
+      border-left: 5px solid var(--c-left);
+      border-right: 5px solid var(--c-right);
+      border-bottom: 5px solid var(--c-dark);
+      border-radius: 3px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     }
 
     .cell.just-placed {
-      animation: placePop 0.2s ease-out;
+      animation: placePop 0.18s ease-out;
     }
 
     @keyframes placePop {
-      0% { transform: scale(0.72); }
-      70% { transform: scale(1.08); }
+      0% { transform: scale(0.78); }
+      70% { transform: scale(1.06); }
       100% { transform: scale(1); }
     }
 
     .cell.preview {
-      opacity: 0.62;
-      box-shadow: inset 0 0 0 2px #ffffff;
+      opacity: 0.58;
+      filter: brightness(1.18);
     }
 
     .cell.line-clear {
       animation: clearBlast 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      z-index: 5;
+      z-index: 6;
     }
 
     @keyframes clearBlast {
-      0% {
-        transform: scale(1);
-        filter: brightness(1.2);
-      }
-      30% {
-        transform: scale(1.18);
+      0% { transform: scale(1); filter: brightness(1.3); }
+      32% {
+        transform: scale(1.16);
         background: #ffffff !important;
-        box-shadow: 0 0 16px #ffffff, 0 0 26px #ffa502;
+        border-color: #ffffff !important;
+        box-shadow: 0 0 18px #ffffff, 0 0 30px #00e5ff;
       }
       100% {
-        transform: scale(0) rotate(22deg);
+        transform: scale(0) rotate(20deg);
         opacity: 0;
       }
     }
 
-    /* 浮動特效大字 & 爆破粒子 */
+    /* 圖片同款冰藍光環特效 */
+    .touch-ring {
+      position: absolute;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid #63e6ff;
+      box-shadow: 0 0 12px #00d2ff, inset 0 0 8px #63e6ff;
+      pointer-events: none;
+      z-index: 20;
+      transform: translate(-50%, -50%);
+      animation: ringPulse 0.52s ease-out forwards;
+    }
+
+    @keyframes ringPulse {
+      0% { transform: translate(-50%, -50%) scale(0.45); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.45); opacity: 0; }
+    }
+
+    /* 浮動特效大字 & 七彩爆破粒子 */
     .fx-banner {
       position: absolute;
       left: 50%;
-      top: 45%;
+      top: 46%;
       transform: translate(-50%, -50%);
       pointer-events: none;
       z-index: 30;
       text-align: center;
       font-weight: 900;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
       animation: floatBanner 0.95s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
       white-space: nowrap;
     }
 
     .fx-banner .fx-main {
-      font-size: 28px;
-      background: linear-gradient(90deg, #fff200, #ff9f1a, #ff4757);
+      font-size: 30px;
+      background: linear-gradient(180deg, #fff799 0%, #ffbe2e 50%, #ff5e3a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
     }
 
     .fx-banner .fx-sub {
-      font-size: 16px;
+      font-size: 18px;
       color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
       margin-top: 2px;
     }
 
     @keyframes floatBanner {
-      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.5); }
-      28% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+      0% { opacity: 0; transform: translate(-50%, -15%) scale(0.45); }
+      28% { opacity: 1; transform: translate(-50%, -55%) scale(1.14); }
       75% { opacity: 1; transform: translate(-50%, -75%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -105%) scale(0.92); }
+      100% { opacity: 0; transform: translate(-50%, -108%) scale(0.92); }
     }
 
     .spark {
       position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
       pointer-events: none;
       z-index: 25;
       animation: sparkFly 0.55s ease-out forwards;
     }
 
     @keyframes sparkFly {
-      0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+      0% { transform: translate(0, 0) rotate(0deg) scale(1.2); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(160deg) scale(0.1); opacity: 0; }
     }
 
-    /* 托盤 */
+    /* 底部無邊框開放式 3 格托盤（跟足圖片懸浮設計） */
     .tray {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
-      min-height: 96px;
-      background: var(--box-bg);
-      border: 1px solid var(--box-border);
-      border-radius: 16px;
-      padding: 8px 6px;
-      gap: 6px;
+      width: 100%;
+      min-height: 112px;
+      padding: 6px 0;
     }
 
     .piece-slot {
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 80px;
+      height: 100px;
       touch-action: none;
       cursor: grab;
     }
@@ -497,49 +537,39 @@
     .mini-grid {
       display: grid;
       gap: 2px;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.32));
     }
 
     .mini-cell {
       border-radius: 3px;
     }
 
-    .mini-cell.on {
-      box-shadow:
-        inset 0 2px 2px rgba(255, 255, 255, 0.42),
-        inset 0 -2px 3px rgba(0, 0, 0, 0.3);
+    .mini-cell.bevel-mini {
+      background: var(--c-main);
+      border-top: 3.5px solid var(--c-light);
+      border-left: 3.5px solid var(--c-left);
+      border-right: 3.5px solid var(--c-right);
+      border-bottom: 3.5px solid var(--c-dark);
     }
 
     .dragging-clone {
       position: fixed;
       pointer-events: none;
       z-index: 9999;
-      transform: translate(-50%, -90%);
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.5));
+      transform: translate(-50%, -92%);
+      filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.5));
     }
 
-    .footer-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      font-size: 12px;
-      color: var(--subtext);
-      flex-wrap: wrap;
-      gap: 6px;
+    .dragging-clone .mini-cell.bevel-mini {
+      border-width: 5px;
     }
 
-    .footer-btns {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    /* 彈出視窗（私隱條款 & 好友對局） */
+    /* ====== 彈出視窗（齒輪設定、好友對局、私隱條款） ====== */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(6, 10, 28, 0.76);
+      background: rgba(7, 12, 34, 0.75);
       z-index: 10000;
       justify-content: center;
       align-items: center;
@@ -552,20 +582,47 @@
 
     .modal-card {
       width: 100%;
-      max-width: 380px;
-      max-height: 82vh;
+      max-width: 370px;
+      max-height: 84vh;
       overflow-y: auto;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--panel-border);
-      border-radius: 20px;
+      background: var(--modal-bg);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
+      border-radius: 22px;
       padding: 20px 18px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
     .modal-card h3 {
-      margin: 0 0 10px;
-      font-size: 18px;
+      margin: 0 0 12px;
+      font-size: 19px;
+      text-align: center;
+    }
+
+    .menu-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .menu-btn.primary {
+      background: linear-gradient(90deg, #6a5af9, #00c6ff);
+      color: #fff;
+      border: none;
     }
 
     .modal-card p, .modal-card li {
@@ -573,32 +630,20 @@
       line-height: 1.55;
       color: var(--subtext);
     }
-
-    .modal-card ul {
-      padding-left: 18px;
-      margin: 8px 0 14px;
-    }
   </style>
 </head>
 <body>
-  <div class="app-wrap">
-    <!-- 登入畫面（驗證一次後永久免重登） -->
-    <div class="panel" id="authScreen">
-      <div class="header-row">
+
+  <!-- 首次驗證登入畫面（驗證一次後永久自動直入遊戲） -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-header">
         <div class="brand">
-          <div class="app-logo">
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-          </div>
+          <div class="logo-3d"><span></span><span></span><span></span><span></span></div>
           <div>
-            <h1 class="brand-title">Block kok !</h1>
-            <p class="brand-sub">首次驗證後自動保持登入</p>
+            <h1 style="margin:0;font-size:21px;font-weight:900;">Block kok !</h1>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--subtext);">七彩立體版 · 驗證一次永久免重登</p>
           </div>
-        </div>
-        <div class="top-controls">
-          <button class="pill-btn" id="soundBtnAuth" onclick="toggleSound()">🔊 音效</button>
-          <button class="pill-btn" id="themeBtnAuth" onclick="toggleTheme()">☀️ 白色</button>
         </div>
       </div>
 
@@ -608,8 +653,8 @@
       </div>
 
       <div style="margin-bottom: 12px;">
-        <label class="field-label">玩家暱稱 / 電話號碼（選填）</label>
-        <input type="text" id="phoneInput" class="input-box" placeholder="選填（顯示於好友對局戰績）" maxlength="14" />
+        <label class="field-label">玩家暱稱（選填，用於好友對局戰書）</label>
+        <input type="text" id="phoneInput" class="input-box" placeholder="選填暱稱或編號" maxlength="14" />
       </div>
 
       <div>
@@ -627,84 +672,91 @@
 
       <div id="statusBox" class="status-msg"></div>
 
-      <button class="main-btn" onclick="verifyAndStart()">驗證並永久登入</button>
-    </div>
-
-    <!-- 8x8 經典遊戲主畫面 -->
-    <div class="panel" id="gameScreen">
-      <div class="header-row">
-        <div class="brand">
-          <div class="app-logo" style="width:36px;height:36px;padding:6px;">
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-            <span></span><span></span><span></span>
-          </div>
-          <div>
-            <h2 class="brand-title" style="font-size:17px;">Block kok !</h2>
-            <p class="brand-sub" id="userBadge">玩家</p>
-          </div>
-        </div>
-        <div class="top-controls">
-          <button class="pill-btn" id="soundBtnGame" onclick="toggleSound()">🔊 音效</button>
-          <button class="pill-btn" id="themeBtnGame" onclick="toggleTheme()">☀️ 白色</button>
-        </div>
-      </div>
-
-      <div class="score-banner">
-        <div class="score-col">
-          <span>目前分數</span>
-          <strong id="scoreVal">0</strong>
-        </div>
-        <div class="combo-badge" id="statusTag">經典 8×8</div>
-        <div class="score-col" style="text-align:right;">
-          <span>最高紀錄</span>
-          <strong id="bestVal">0</strong>
-        </div>
-      </div>
-
-      <!-- 好友對局頂欄 -->
-      <div class="battle-bar">
-        <button class="action-btn highlight" onclick="openModal('battleModal')">⚔️ 好友對局</button>
-        <button class="action-btn" onclick="claimDailyCard()">🎁 每日領卡</button>
-        <button class="action-btn" style="margin-left:auto;" onclick="resetGame()">🔄 重開</button>
-      </div>
-
-      <!-- 對局計時狀態列 -->
-      <div class="battle-status" id="battleBar">
-        <span id="battleRoomTxt">⚔️ 對局房號：#----</span>
-        <span id="battleTimerTxt">⏱ 03:00</span>
-        <button class="link-btn" onclick="exitBattleMode()">退出對局</button>
-      </div>
-
-      <div class="board-stage" id="boardStage">
-        <div class="board" id="board"></div>
-      </div>
-
-      <div class="tray" id="tray"></div>
-
-      <div class="footer-bar">
-        <span id="cardInfo">復活卡：0 張</span>
-        <div class="footer-btns">
-          <button class="link-btn" onclick="openModal('privacyModal')">私隱條款</button>
-          <span>·</span>
-          <button class="action-btn" style="padding:5px 9px;" onclick="logoutUser()">登出</button>
-        </div>
-      </div>
+      <button class="main-btn" onclick="verifyAndStart()">開始遊戲</button>
     </div>
   </div>
 
-  <!-- 私隱條款視窗 -->
-  <div class="modal-backdrop" id="privacyModal">
+  <!-- 1:1 經典全螢幕遊戲主畫面 -->
+  <div id="gameScreen">
+    <div>
+      <div class="top-hud">
+        <!-- 左上金盃最高分 -->
+        <div class="best-pill" title="最高紀錄">
+          <svg class="trophy-svg" viewBox="0 0 24 24" fill="none">
+            <path d="M6 3h12v5a6 6 0 0 1-12 0V3Z" fill="#FFC82C"/>
+            <path d="M6 5H3v2a3 3 0 0 0 3 3V5Zm12 0h3v2a3 3 0 0 1-3 3V5Z" stroke="#FFC82C" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 14v4m-4 3h8" stroke="#FFA800" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <span id="bestVal">0</span>
+        </div>
+
+        <!-- 右上齒輪設定掣 -->
+        <button class="gear-btn" onclick="openModal('settingsModal')" aria-label="設定">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58ZM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2Z"/>
+          </svg>
+          <span class="gear-dot" id="dailyDot"></span>
+        </button>
+      </div>
+
+      <!-- 好友對局計時條 -->
+      <div class="battle-strip" id="battleBar">
+        <span id="battleRoomTxt">⚔️ 房號 #----</span>
+        <span id="battleTimerTxt">⏱ 03:00</span>
+        <button class="link-btn" onclick="exitBattleMode()">退出</button>
+      </div>
+    </div>
+
+    <!-- 中央大字分數 -->
+    <div class="center-score-wrap">
+      <div class="big-score" id="scoreVal">0</div>
+    </div>
+
+    <!-- 8x8 主棋盤 -->
+    <div class="board-stage" id="boardStage">
+      <div class="board" id="board"></div>
+    </div>
+
+    <!-- 下方 3 格立體方塊托盤 -->
+    <div class="tray" id="tray"></div>
+  </div>
+
+  <!-- 齒輪設定選單 -->
+  <div class="modal-backdrop" id="settingsModal">
     <div class="modal-card">
-      <h3>📜 《Block kok !》私隱條款</h3>
-      <p>歡迎使用《Block kok !》。我們重視並保護每位玩家的個人資料與私隱：</p>
-      <ul>
-        <li><strong>電郵驗證用途</strong>：您輸入的電子郵件地址僅用於發送一次性 6 位數登入驗證碼（透過加密 EmailJS 服務傳送），絕不會用於廣告推銷或轉售予第三方。</li>
-        <li><strong>免重複登入與本地儲存</strong>：驗證成功後，系統只會於您的手機裝置本地（LocalStorage / Cookie）儲存登入狀態、最高分數、音效與主題偏好，方便下次直接進入遊戲。</li>
-        <li><strong>好友對局資料</strong>：好友對局採用房號同步隨機方塊序列，不會公開您的私人電郵地址。</li>
-        <li><strong>資料清除權利</strong>：您可隨時點擊遊戲畫面右下角的「登出」按鈕，即時清除本機儲存的帳號登入紀錄。</li>
-      </ul>
-      <button class="main-btn" style="margin-top:6px;padding:11px;" onclick="closeModal('privacyModal')">明白並返回</button>
+      <h3>⚙️ 遊戲設定與對戰</h3>
+      <p id="userBadge" style="text-align:center;margin-top:-6px;margin-bottom:14px;font-weight:700;"></p>
+      <div class="menu-grid">
+        <button class="menu-btn primary" onclick="closeModal('settingsModal');openModal('battleModal');">
+          <span>⚔️ 好友同局對戰</span>
+          <span>進入 ›</span>
+        </button>
+        <button class="menu-btn" onclick="claimDailyCard()">
+          <span>🎁 每日免費復活卡</span>
+          <span id="cardInfo">擁有 0 張</span>
+        </button>
+        <button class="menu-btn" onclick="toggleSound()">
+          <span>遊戲音效</span>
+          <span id="soundStatusTxt">🔊 開啟</span>
+        </button>
+        <button class="menu-btn" onclick="toggleTheme()">
+          <span>畫面主題</span>
+          <span id="themeStatusTxt">🟦 經典皇室藍</span>
+        </button>
+        <button class="menu-btn" onclick="closeModal('settingsModal');resetGame();">
+          <span>🔄 重新開始本局</span>
+          <span>重開</span>
+        </button>
+        <button class="menu-btn" onclick="closeModal('settingsModal');openModal('privacyModal');">
+          <span>📜 私隱條款</span>
+          <span>查看</span>
+        </button>
+        <button class="menu-btn" style="color:#ff6b81;" onclick="logoutUser()">
+          <span>🚪 登出帳號</span>
+          <span>清除登入</span>
+        </button>
+      </div>
+      <button class="main-btn" style="margin-top:14px;padding:12px;" onclick="closeModal('settingsModal')">繼續遊戲</button>
     </div>
   </div>
 
@@ -712,22 +764,16 @@
   <div class="modal-backdrop" id="battleModal">
     <div class="modal-card">
       <h3>⚔️ 好友同局對戰</h3>
-      <p>與好友輸入相同 4 位房號，雙方會獲得<strong>完全相同順序的方塊</strong>，限時 <strong>3 分鐘</strong>鬥高分！</p>
+      <p>雙方輸入相同 4 位房號，即會獲得<strong>完全一樣順序嘅七彩方塊</strong>，限時 <strong>3 分鐘</strong>鬥高分！</p>
+      <button class="main-btn" style="margin-top:6px;margin-bottom:14px;padding:12px;" onclick="createNewBattle()">🎲 一鍵建立新房號開局</button>
 
-      <div style="margin-bottom:12px;">
-        <button class="main-btn" style="margin-top:4px;padding:12px;" onclick="createNewBattle()">🎲 一鍵建立新對局房號</button>
+      <label class="field-label">或者輸入朋友房號挑戰：</label>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="joinRoomCode" class="input-box" style="padding:10px;" placeholder="房號 (如 6821)" maxlength="6" />
+        <input type="number" id="rivalScoreInput" class="input-box" style="padding:10px;" placeholder="對手分數(選填)" />
       </div>
-
-      <div style="margin-bottom:12px;">
-        <label class="field-label">或者輸入朋友給你的房號＋對手目標分（選填）</label>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input type="text" id="joinRoomCode" class="input-box" style="padding:10px;" placeholder="房號 (如 8392)" maxlength="6" />
-          <input type="number" id="rivalScoreInput" class="input-box" style="padding:10px;" placeholder="對手分數(選填)" />
-        </div>
-        <button class="action-btn highlight" style="width:100%;padding:11px;font-size:14px;" onclick="startBattleFromInput()">🚀 進入對局開始計時</button>
-      </div>
-
-      <button class="action-btn" style="width:100%;padding:10px;" onclick="closeModal('battleModal')">關閉視窗</button>
+      <button class="menu-btn primary" style="justify-content:center;" onclick="startBattleFromInput()">🚀 加入房號開始計時</button>
+      <button class="menu-btn" style="justify-content:center;margin-top:8px;" onclick="closeModal('battleModal')">返回</button>
     </div>
   </div>
 
@@ -735,15 +781,56 @@
   <div class="modal-backdrop" id="resultModal">
     <div class="modal-card" style="text-align:center;">
       <h3 id="resultTitle">🏆 對局完成！</h3>
-      <p id="resultSummary" style="font-size:15px;color:var(--text);font-weight:700;"></p>
-      <p style="font-size:12px;">複製下面戰書傳俾朋友，叫佢入同一個房號挑戰你嘅分數！</p>
+      <p id="resultSummary" style="font-size:15px;color:var(--text-main);font-weight:800;"></p>
+      <p>複製戰書傳俾朋友，叫佢入同一個房號挑戰你嘅紀錄！</p>
       <button class="main-btn" style="margin-top:8px;padding:12px;" onclick="copyChallengeText()">📋 複製戰書傳俾好友</button>
-      <button class="action-btn" style="width:100%;margin-top:8px;padding:10px;" onclick="closeModal('resultModal')">返回遊戲</button>
+      <button class="menu-btn" style="justify-content:center;margin-top:10px;" onclick="closeModal('resultModal')">返回遊戲</button>
+    </div>
+  </div>
+
+  <!-- 私隱條款視窗 -->
+  <div class="modal-backdrop" id="privacyModal">
+    <div class="modal-card">
+      <h3>📜 《Block kok !》私隱條款</h3>
+      <p>我們重視每位玩家的個人私隱與資料安全：</p>
+      <ul>
+        <li><strong>電郵驗證用途</strong>：您輸入的電郵地址僅用於透過加密 EmailJS 發送一次性 6 位登入驗證碼，絕不用於廣告或轉交第三方。</li>
+        <li><strong>永久免重登與本機儲存</strong>：驗證通過後，登入狀態、最高分數、復活卡及音效主題設定僅儲存於您的手機本機（LocalStorage 及 Cookie）。</li>
+        <li><strong>好友對局機制</strong>：好友對局透過房號同步隨機方塊種子，不會公開您的電郵地址。</li>
+        <li><strong>刪除紀錄</strong>：您可隨時於右上角「⚙️設定 → 登出帳號」清除本機登入資料。</li>
+      </ul>
+      <button class="main-btn" style="margin-top:8px;padding:11px;" onclick="closeModal('privacyModal')">明白並返回</button>
     </div>
   </div>
 
   <script>
-    // ====== 1. 音效引擎（支援開關記憶，免外部檔案） ======
+    // ====== 七彩高飽和立體斜角方塊色盤（還原圖片鮮艷度 + 增加更多色彩） ======
+    const PALETTES = [
+      // 寶石鮮紅
+      { main: "#e03131", light: "#ff7575", left: "#f24949", right: "#b81d1d", dark: "#8c1111" },
+      // 琥珀金黃
+      { main: "#f2b728", light: "#ffe373", left: "#ffd043", right: "#cc9110", dark: "#9c6b06" },
+      // 水晶亮紫
+      { main: "#9c59ef", light: "#c89bff", left: "#b276fa", right: "#7938cc", dark: "#5821a3" },
+      // 湖水冰青
+      { main: "#22c7d6", light: "#7cf2fc", left: "#45dceb", right: "#139ba8", dark: "#0a727d" },
+      // 翡翠鮮綠
+      { main: "#2ecc40", light: "#7bf788", left: "#4ee05f", right: "#1e9e2d", dark: "#12751e" },
+      // 活力鮮橙
+      { main: "#ff791f", light: "#ffb070", left: "#ff9242", right: "#d45908", dark: "#a13f00" },
+      // 炫彩玫紅
+      { main: "#f03e95", light: "#ff8cc4", left: "#fa61ac", right: "#bf226f", dark: "#8f114e" }
+    ];
+
+    function applyPaletteVars(el, pal) {
+      el.style.setProperty("--c-main", pal.main);
+      el.style.setProperty("--c-light", pal.light);
+      el.style.setProperty("--c-left", pal.left);
+      el.style.setProperty("--c-right", pal.right);
+      el.style.setProperty("--c-dark", pal.dark);
+    }
+
+    // ====== 1. 音效合成器 ======
     let soundEnabled = localStorage.getItem("bk_sound") !== "off";
     let audioCtx = null;
 
@@ -775,15 +862,15 @@
     }
 
     const SFX = {
-      pickup() { playTone(520, "sine", 0.07, 0, 0.1); },
+      pickup() { playTone(540, "sine", 0.07, 0, 0.11); },
       place() {
-        playTone(300, "triangle", 0.08, 0, 0.15);
-        playTone(440, "sine", 0.06, 0.03, 0.1);
+        playTone(320, "triangle", 0.08, 0, 0.15);
+        playTone(470, "sine", 0.06, 0.03, 0.1);
       },
       clear(lines, comboCnt) {
         const base = 523.25 * Math.pow(1.08, Math.min(comboCnt, 8));
         const notes = lines >= 2 ? [1, 1.25, 1.5, 2] : [1, 1.25, 1.5];
-        notes.forEach((m, i) => playTone(base * m, "triangle", 0.22, i * 0.055, 0.18));
+        notes.forEach((m, i) => playTone(base * m, "triangle", 0.24, i * 0.055, 0.18));
       },
       revive() {
         [440, 554, 659, 880].forEach((n, i) => playTone(n, "sine", 0.2, i * 0.06, 0.16));
@@ -794,9 +881,7 @@
     };
 
     function applySavedSound() {
-      const label = soundEnabled ? "🔊 音效" : "🔇 靜音";
-      document.getElementById("soundBtnAuth").textContent = label;
-      document.getElementById("soundBtnGame").textContent = label;
+      document.getElementById("soundStatusTxt").textContent = soundEnabled ? "🔊 開啟" : "🔇 關閉";
     }
 
     function toggleSound() {
@@ -806,7 +891,7 @@
       if (soundEnabled) SFX.pickup();
     }
 
-    // ====== 2. 永久免重複登入儲存（LocalStorage + 365日 Cookie 雙保險） ======
+    // ====== 2. 永久免重複登入 ======
     function savePersistentUser(profile) {
       const raw = JSON.stringify(profile);
       localStorage.setItem("bk_user_v2", raw);
@@ -836,7 +921,7 @@
       document.cookie = "bk_user_v2=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
     }
 
-    // ====== 3. EmailJS 驗證登入 ======
+    // ====== 3. EmailJS 登入驗證 ======
     const EMAILJS_PUBLIC_KEY = "6KQmjDMKqT0-f5w7E";
     const EMAILJS_SERVICE_ID = "yautinbrot@gmail.com";
     const EMAILJS_TEMPLATE_ID = "template_emolpor";
@@ -854,9 +939,7 @@
     function applySavedTheme() {
       const isLight = localStorage.getItem("bk_theme") === "light";
       document.body.classList.toggle("light-mode", isLight);
-      const label = isLight ? "🌙 深色" : "☀️ 白色";
-      document.getElementById("themeBtnAuth").textContent = label;
-      document.getElementById("themeBtnGame").textContent = label;
+      document.getElementById("themeStatusTxt").textContent = isLight ? "☀️ 簡潔白色" : "🟦 經典皇室藍";
     }
 
     function toggleTheme() {
@@ -880,7 +963,7 @@
         return;
       }
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showStatus("⚠️ 請輸入有效嘅電郵地址（建議使用 @gmail.com）。", "error");
+        showStatus("⚠️ 請輸入有效電郵地址（建議使用 @gmail.com）。", "error");
         return;
       }
 
@@ -901,12 +984,12 @@
           company_name: "Block kok !"
         });
 
-        showStatus("✓ 驗證碼已寄去 " + email + "！如收件箱未見，請順手檢查「垃圾郵件 / 促銷內容」分頁。", "success");
+        showStatus("✓ 驗證碼已寄去 " + email + "！如收件箱未見，請檢查「垃圾郵件 / 促銷內容」。", "success");
         startCooldown(45);
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "發送驗證碼";
-        showStatus("⚠️ 發送失敗：" + (err.text || err.message || "請隔 30 秒再試"), "error");
+        showStatus("⚠️ 發送失敗：" + (err.text || err.message || "請稍後再試"), "error");
       }
     }
 
@@ -945,7 +1028,7 @@
         return;
       }
       if (code !== generatedOTP) {
-        showStatus("⚠️ 驗證碼唔正確，請核對電郵內最新一封嘅 6 位數字。", "error");
+        showStatus("⚠️ 驗證碼唔正確，請檢查最新一封電郵。", "error");
         return;
       }
 
@@ -960,23 +1043,24 @@
     function enterGame(user) {
       currentUser = user;
       document.getElementById("authScreen").style.display = "none";
-      document.getElementById("gameScreen").style.display = "block";
-      document.getElementById("userBadge").textContent = "玩家：" + user.phone;
+      document.getElementById("gameScreen").style.display = "flex";
+      document.getElementById("userBadge").textContent = "👤 玩家：" + user.phone;
       updateCardDisplay();
       initBoard();
     }
 
     function logoutUser() {
-      if (!confirm("確定要登出嗎？登出後下次需要重新輸入電郵驗證碼。")) return;
+      if (!confirm("確定要登出嗎？登出後下次需重新驗證電郵。")) return;
+      closeModal("settingsModal");
       exitBattleMode();
       clearPersistentUser();
       generatedOTP = null;
       document.getElementById("otpInput").value = "";
       document.getElementById("gameScreen").style.display = "none";
-      document.getElementById("authScreen").style.display = "block";
+      document.getElementById("authScreen").style.display = "flex";
     }
 
-    // ====== 4. 8x8 遊戲邏輯 + 儀式感消除動畫 + 好友對局 ======
+    // ====== 4. 8x8 經典七彩立體棋盤邏輯 ======
     const GRID = 8;
     let boardState = [];
     let currentPieces = [];
@@ -984,7 +1068,6 @@
     let combo = 0;
     let isAnimating = false;
 
-    // 好友對局變數
     let battleCode = null;
     let rivalTarget = null;
     let roomSeed = null;
@@ -992,8 +1075,6 @@
     let battleSeconds = 180;
     let battleInterval = null;
     let lastBattleText = "";
-
-    const COLORS = ["#ff4757", "#ffa502", "#2ed573", "#1e90ff", "#9b59b6", "#00d2d3"];
 
     const CLASSIC_SHAPES = [
       [[0,0]],
@@ -1027,7 +1108,6 @@
       return x - Math.floor(x);
     }
 
-    // 好友對局系統
     function createNewBattle() {
       const randomRoom = String(Math.floor(1000 + Math.random() * 9000));
       document.getElementById("joinRoomCode").value = randomRoom;
@@ -1040,7 +1120,7 @@
       const code = document.getElementById("joinRoomCode").value.trim();
       const rival = Number(document.getElementById("rivalScoreInput").value.trim() || "0");
       if (!code) {
-        alert("請先輸入房號，或者撳上面「一鍵建立新對局房號」！");
+        alert("請先輸入房號，或者撳上面「一鍵建立新房號開局」！");
         return;
       }
       startBattle(code, rival > 0 ? rival : null);
@@ -1065,9 +1145,7 @@
       battleInterval = setInterval(() => {
         battleSeconds--;
         updateBattleClock();
-        if (battleSeconds <= 0) {
-          finishBattle("⏰ 3 分鐘時間到！");
-        }
+        if (battleSeconds <= 0) finishBattle("⏰ 3 分鐘時間到！");
       }, 1000);
 
       initBoard();
@@ -1087,7 +1165,6 @@
       rivalTarget = null;
       roomSeed = null;
       document.getElementById("battleBar").classList.remove("active");
-      document.getElementById("statusTag").textContent = "經典 8×8";
     }
 
     function finishBattle(reasonTitle) {
@@ -1101,7 +1178,7 @@
       }
 
       const playerName = currentUser ? currentUser.phone : "玩家";
-      lastBattleText = `【Block kok ! 好友戰書】🔥\n玩家「${playerName}」喺房號【${battleCode}】打出 ${score} 分！\n快啲入遊戲撳「⚔️好友對局」輸入房號 ${battleCode} 同對手分數 ${score} 挑戰我啦！`;
+      lastBattleText = `【Block kok ! 好友戰書】🔥\n玩家「${playerName}」喺房號【${battleCode}】打出 ${score} 分！\n快啲入右上角⚙️設定撳「⚔️好友同局對戰」輸入房號 ${battleCode} 同對手分數 ${score} 挑戰我啦！`;
 
       document.getElementById("resultTitle").textContent = reasonTitle;
       document.getElementById("resultSummary").textContent = verdict;
@@ -1134,7 +1211,10 @@
 
     function updateCardDisplay() {
       const cards = Number(localStorage.getItem("bk_cards") || "0");
-      document.getElementById("cardInfo").textContent = "復活卡：" + cards + " 張";
+      document.getElementById("cardInfo").textContent = `擁有 ${cards} 張`;
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("dailyDot").style.display =
+        localStorage.getItem("bk_daily_date") === today ? "none" : "block";
     }
 
     function initBoard() {
@@ -1143,7 +1223,6 @@
       isAnimating = false;
       document.getElementById("scoreVal").textContent = "0";
       document.getElementById("bestVal").textContent = localStorage.getItem("bk_best_8") || "0";
-      document.getElementById("statusTag").textContent = battleCode ? ("對局 #" + battleCode) : "經典 8×8";
       boardState = Array.from({ length: GRID }, () => Array(GRID).fill(null));
       renderBoard();
       spawnTrayPieces();
@@ -1163,11 +1242,12 @@
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
           const cell = document.createElement("div");
+          const pal = boardState[r][c];
           const isNew = placedCells.some(([pr, pc]) => pr === r && pc === c);
-          cell.className = "cell" + (boardState[r][c] ? " filled" : "") + (isNew ? " just-placed" : "");
+          cell.className = "cell" + (pal ? " bevel-block" : "") + (isNew ? " just-placed" : "");
           cell.dataset.r = r;
           cell.dataset.c = c;
-          if (boardState[r][c]) cell.style.background = boardState[r][c];
+          if (pal) applyPaletteVars(cell, pal);
           boardEl.appendChild(cell);
         }
       }
@@ -1177,8 +1257,8 @@
       currentPieces = [];
       for (let i = 0; i < 3; i++) {
         const shape = CLASSIC_SHAPES[Math.floor(nextRand() * CLASSIC_SHAPES.length)];
-        const color = COLORS[Math.floor(nextRand() * COLORS.length)];
-        currentPieces.push({ shape, color, used: false });
+        const palette = PALETTES[Math.floor(nextRand() * PALETTES.length)];
+        currentPieces.push({ shape, palette, used: false });
       }
       renderTray();
       checkGameOver();
@@ -1195,7 +1275,7 @@
             Math.max(...p.shape.map(s => s[0])) + 1,
             Math.max(...p.shape.map(s => s[1])) + 1
           );
-          const cellPx = maxSpan >= 5 ? 13 : maxSpan === 4 ? 15 : 17;
+          const cellPx = maxSpan >= 5 ? 16 : maxSpan === 4 ? 19 : 22;
           slot.appendChild(createMiniElement(p, cellPx));
           bindDragEvents(slot, idx);
         }
@@ -1215,14 +1295,28 @@
         for (let c = 0; c < maxC; c++) {
           const d = document.createElement("div");
           const hit = piece.shape.some(s => s[0] === r && s[1] === c);
-          d.className = "mini-cell" + (hit ? " on" : "");
+          d.className = "mini-cell" + (hit ? " bevel-mini" : "");
           d.style.width = cellPx + "px";
           d.style.height = cellPx + "px";
-          if (hit) d.style.background = piece.color;
+          if (hit) applyPaletteVars(d, piece.palette);
           wrap.appendChild(d);
         }
       }
       return wrap;
+    }
+
+    function spawnTouchRing(r, c) {
+      const cellEl = document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+      if (!cellEl) return;
+      const stage = document.getElementById("boardStage");
+      const stageRect = stage.getBoundingClientRect();
+      const rect = cellEl.getBoundingClientRect();
+      const ring = document.createElement("div");
+      ring.className = "touch-ring";
+      ring.style.left = (rect.left - stageRect.left + rect.width / 2) + "px";
+      ring.style.top = (rect.top - stageRect.top + rect.height / 2) + "px";
+      stage.appendChild(ring);
+      setTimeout(() => ring.remove(), 550);
     }
 
     function bindDragEvents(slotEl, pieceIdx) {
@@ -1234,12 +1328,12 @@
         if (!piece || piece.used) return;
         SFX.pickup();
         const boardRect = document.getElementById("board").getBoundingClientRect();
-        const boardCellPx = Math.floor((boardRect.width - 14 - 28) / GRID);
+        const boardCellPx = Math.floor((boardRect.width - 10 - 14) / GRID);
         clone = createMiniElement(piece, boardCellPx);
-        clone.style.gap = "4px";
+        clone.style.gap = "2px";
         clone.classList.add("dragging-clone");
         document.body.appendChild(clone);
-        slotEl.style.opacity = "0.2";
+        slotEl.style.opacity = "0.18";
         moveClone(clientX, clientY, piece);
       };
 
@@ -1253,8 +1347,8 @@
           piece.shape.forEach(([dr, dc]) => {
             const cell = document.querySelector(`.cell[data-r="${pos.r + dr}"][data-c="${pos.c + dc}"]`);
             if (cell) {
-              cell.classList.add("preview");
-              cell.style.background = piece.color;
+              cell.classList.add("preview", "bevel-block");
+              applyPaletteVars(cell, piece.palette);
             }
           });
         }
@@ -1309,7 +1403,12 @@
         c.classList.remove("preview");
         const r = Number(c.dataset.r);
         const col = Number(c.dataset.c);
-        c.style.background = boardState[r][col] || "";
+        if (!boardState[r][col]) {
+          c.classList.remove("bevel-block");
+          c.removeAttribute("style");
+        } else {
+          applyPaletteVars(c, boardState[r][col]);
+        }
       });
     }
 
@@ -1320,7 +1419,7 @@
       const cellW = boardRect.width / GRID;
       const cellH = boardRect.height / GRID;
 
-      const pieceCenterY = clientY - (maxR * cellH * 0.9);
+      const pieceCenterY = clientY - (maxR * cellH * 0.92);
       if (
         clientX < boardRect.left - cellW || clientX > boardRect.right + cellW ||
         pieceCenterY < boardRect.top - cellH || pieceCenterY > boardRect.bottom + cellH
@@ -1339,22 +1438,21 @@
       });
     }
 
-    // 爆破粒子與浮動大字特效
-    function spawnSparksAtCell(cellEl, color) {
+    function spawnSparksAtCell(cellEl, colorHex) {
       const stage = document.getElementById("boardStage");
       const stageRect = stage.getBoundingClientRect();
       const rect = cellEl.getBoundingClientRect();
       const cx = rect.left - stageRect.left + rect.width / 2;
       const cy = rect.top - stageRect.top + rect.height / 2;
 
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 5; i++) {
         const sp = document.createElement("div");
         sp.className = "spark";
         const angle = Math.random() * Math.PI * 2;
-        const dist = 22 + Math.random() * 34;
+        const dist = 24 + Math.random() * 40;
         sp.style.left = cx + "px";
         sp.style.top = cy + "px";
-        sp.style.background = i === 0 ? "#ffffff" : color;
+        sp.style.background = i === 0 ? "#ffffff" : colorHex;
         sp.style.setProperty("--dx", Math.cos(angle) * dist + "px");
         sp.style.setProperty("--dy", Math.sin(angle) * dist + "px");
         stage.appendChild(sp);
@@ -1389,13 +1487,16 @@
       const piece = currentPieces[pieceIdx];
       const placedCoords = [];
       piece.shape.forEach(([dr, dc]) => {
-        boardState[baseR + dr][baseC + dc] = piece.color;
+        boardState[baseR + dr][baseC + dc] = piece.palette;
         placedCoords.push([baseR + dr, baseC + dc]);
       });
       piece.used = true;
       SFX.place();
 
       renderBoard(placedCoords);
+      // 落子冰藍光環漣漪（跟足截圖效果）
+      const mid = placedCoords[Math.floor(placedCoords.length / 2)];
+      if (mid) spawnTouchRing(mid[0], mid[1]);
       renderTray();
 
       const fullRows = [];
@@ -1417,7 +1518,6 @@
         return;
       }
 
-      // 有消行：啟動儀式感波浪爆破動畫
       isAnimating = true;
       combo++;
       SFX.clear(lines, combo);
@@ -1442,11 +1542,11 @@
       clearMap.forEach((delay, key) => {
         const [r, c] = key.split(",").map(Number);
         const cellEl = document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
-        const cellColor = boardState[r][c] || "#ffa502";
+        const colorHex = boardState[r][c] ? boardState[r][c].light : "#ffe373";
         setTimeout(() => {
           if (cellEl) {
             cellEl.classList.add("line-clear");
-            spawnSparksAtCell(cellEl, cellColor);
+            spawnSparksAtCell(cellEl, colorHex);
           }
         }, delay);
       });
@@ -1456,12 +1556,11 @@
 
       const praise =
         lines >= 4 ? "⚡ UNBELIEVABLE !!" :
-        lines === 3 ? "🌟 AMAZING 3連消!" :
-        lines === 2 ? "✨ DOUBLE 雙重消除!" :
-        (combo > 1 ? `🔥 COMBO ×${combo}` : "✨ NICE CLEAR!");
+        lines === 3 ? "🌟 AMAZING !!" :
+        lines === 2 ? "✨ GREAT DOUBLE!" :
+        (combo > 1 ? `🔥 COMBO ×${combo}` : "✨ EXCELLENT!");
 
-      document.getElementById("statusTag").textContent = combo > 1 ? `🔥 ${combo} 連擊` : `✨ 消除 ${lines} 行`;
-      showFloatingBanner(praise, `+${totalGain} 分`);
+      showFloatingBanner(praise, `+${totalGain}`);
 
       setTimeout(() => {
         clearMap.forEach((_, key) => {
@@ -1469,11 +1568,10 @@
           boardState[r][c] = null;
         });
 
-        // 檢查是否全清棋盤獎勵
         const isAllEmpty = boardState.every(row => row.every(v => v === null));
         if (isAllEmpty) {
           totalGain += 300;
-          showFloatingBanner("👑 PERFECT 全清棋盤！", "+300 額外大獎");
+          showFloatingBanner("👑 PERFECT CLEAR!", "+300");
           SFX.revive();
         }
 
@@ -1481,7 +1579,7 @@
         renderBoard();
         isAnimating = false;
         afterTurnCheck();
-      }, 460);
+      }, 450);
     }
 
     function afterTurnCheck() {
@@ -1513,7 +1611,7 @@
           }
           SFX.revive();
           renderBoard();
-          showFloatingBanner("💖 復活卡發動！", "中央方塊已震碎");
+          showFloatingBanner("💖 復活卡救場！", "中央方塊已清空");
           return;
         }
 
@@ -1529,7 +1627,7 @@
       }
     }
 
-    // 啟動初始化：讀取主題、音效及永久登入狀態
+    // 啟動讀取設定與永久登入狀態
     applySavedTheme();
     applySavedSound();
     const savedUser = loadPersistentUser();
