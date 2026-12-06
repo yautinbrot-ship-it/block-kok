@@ -1,0 +1,261 @@
+name: Build Block Kok Ultra Package
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Accept Android SDK Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+
+      - name: Generate Android Fullscreen Project
+        run: |
+          OWNER_LC=$(echo "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          PAGES_URL="https://${OWNER_LC}.github.io/${REPO_NAME}/"
+
+          mkdir -p android-app/app/src/main/java/com/tin/blockkok
+          mkdir -p android-app/app/src/main/assets
+          mkdir -p android-app/app/src/main/res/mipmap-xxhdpi
+          mkdir -p android-app/app/src/main/res/values
+
+          cp index.html android-app/app/src/main/assets/index.html
+
+          python3 - << 'PYEOF'
+          import zlib, struct
+          w, h = 144, 144
+          raw = bytearray()
+          for y in range(h):
+              raw.append(0)
+              for x in range(w):
+                  dx, dy = abs(x - 71.5), abs(y - 71.5)
+                  if dx + dy < 34 and not (dx + dy < 16 and (dx < 4 or dy < 4)):
+                      raw.extend((255, 255, 255, 255))
+                  else:
+                      r = min(255, int(251 - (y / h) * 15))
+                      g = min(255, int(146 - (y / h) * 80))
+                      b = min(255, int(60 + (x / w) * 30))
+                      raw.extend((r, g, b, 255))
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+          png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+          open("android-app/app/src/main/res/mipmap-xxhdpi/ic_launcher.png", "wb").write(png)
+          PYEOF
+
+          keytool -genkeypair -v \
+            -keystore android-app/release-key.keystore \
+            -alias blockkok \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass blockkok888 -keypass blockkok888 \
+            -dname "CN=BlockKok, OU=Game, O=Tin, L=HK, S=HK, C=HK"
+
+          cat << 'EOF' > android-app/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "BlockKok"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > android-app/build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          cat << 'EOF' > android-app/gradle.properties
+          android.useAndroidX=false
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+
+          cat << 'EOF' > android-app/app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.tin.blockkok'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.tin.blockkok"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 13
+                  versionName "1.3"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file("../release-key.keystore")
+                      storePassword "blockkok888"
+                      keyAlias "blockkok"
+                      keyPassword "blockkok888"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                      shrinkResources false
+                  }
+              }
+          }
+          EOF
+
+          cat << EOF > android-app/app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">Block kok！</string>
+              <string name="game_url">${PAGES_URL}</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <application
+                  android:label="@string/app_name"
+                  android:icon="@mipmap/ic_launcher"
+                  android:usesCleartextTraffic="true"
+                  android:hardwareAccelerated="true"
+                  android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait"
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/java/com/tin/blockkok/MainActivity.java
+          package com.tin.blockkok;
+
+          import android.app.Activity;
+          import android.content.Context;
+          import android.graphics.Color;
+          import android.net.ConnectivityManager;
+          import android.net.NetworkInfo;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.Window;
+          import android.webkit.CookieManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          public class MainActivity extends Activity {
+              private WebView webView;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  Window w = getWindow();
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                      w.setStatusBarColor(Color.parseColor("#162456"));
+                      w.setNavigationBarColor(Color.parseColor("#0f1a42"));
+                  }
+                  webView = new WebView(this);
+                  webView.setBackgroundColor(Color.parseColor("#162456"));
+                  setContentView(webView);
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+                  s.setUserAgentString(s.getUserAgentString().replace("; wv", ""));
+
+                  ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                  NetworkInfo ni = cm != null ? cm.getActiveNetworkInfo() : null;
+                  boolean online = ni != null && ni.isConnected();
+                  s.setCacheMode(online ? WebSettings.LOAD_DEFAULT : WebSettings.LOAD_CACHE_ELSE_NETWORK);
+
+                  CookieManager ck = CookieManager.getInstance();
+                  ck.setAcceptCookie(true);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                      ck.setAcceptThirdPartyCookies(webView, true);
+                  }
+
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse resp) {
+                          if (req.isForMainFrame() && resp.getStatusCode() == 404) {
+                              view.loadUrl("file:///android_asset/index.html");
+                          }
+                      }
+                  });
+
+                  String url = getString(R.string.game_url);
+                  if (online) {
+                      webView.loadUrl(url);
+                  } else {
+                      webView.loadUrl("file:///android_asset/index.html");
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
+              }
+          }
+          EOF
+
+      - name: Build Signed APK and AAB
+        working-directory: android-app
+        run: |
+          gradle assembleRelease bundleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Block-Kok-Fullscreen.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../Block-Kok-GooglePlay.aab
+          cp release-key.keystore ../release-key.keystore
+
+      - name: Upload Ultra Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Block-Kok-Ultra-Package
+          path: |
+            Block-Kok-Fullscreen.apk
+            Block-Kok-GooglePlay.aab
+            release-key.keystore
