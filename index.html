@@ -149,7 +149,7 @@
 
     .field-label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       color: var(--subtext);
       margin-bottom: 6px;
       font-weight: 700;
@@ -161,7 +161,7 @@
       color: var(--text-main);
       border: 1.5px solid var(--input-border);
       border-radius: 13px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       font-size: 15px;
       outline: none;
     }
@@ -245,18 +245,18 @@
 
     .main-btn {
       width: 100%;
-      margin-top: 16px;
-      padding: 14px;
+      margin-top: 14px;
+      padding: 13px;
       border: none;
       border-radius: 16px;
       background: linear-gradient(180deg, #ffcf33 0%, #ff7b1c 100%);
       color: #fff;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 5px 0 #c94e00, 0 10px 20px rgba(0, 0, 0, 0.28);
       text-shadow: 0 1px 2px rgba(0,0,0,0.32);
-      transition: opacity 0.2s, filter 0.2s;
+      transition: opacity 0.2s;
     }
 
     .main-btn:active:not(:disabled) {
@@ -268,7 +268,7 @@
       background: linear-gradient(180deg, #636e88 0%, #465069 100%);
       box-shadow: 0 4px 0 #2c3347;
       cursor: not-allowed;
-      opacity: 0.85;
+      opacity: 0.9;
     }
 
     /* ====== 主遊戲全螢幕版面 ====== */
@@ -278,7 +278,7 @@
       max-width: 480px;
       height: 100dvh;
       margin: 0 auto;
-      padding: max(10px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom));
+      padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
       flex-direction: column;
       justify-content: space-between;
     }
@@ -296,10 +296,10 @@
       align-items: center;
       gap: 6px;
       background: var(--pill-bg);
-      padding: 6px 14px 6px 10px;
+      padding: 5px 13px 5px 9px;
       border-radius: 999px;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 18px;
       color: #ffd32a;
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.28);
     }
@@ -307,8 +307,8 @@
     body.light-mode .best-pill { color: #e67e22; }
 
     .trophy-svg {
-      width: 24px;
-      height: 24px;
+      width: 23px;
+      height: 23px;
       filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
     }
 
@@ -322,7 +322,7 @@
       border: none;
       border-radius: 999px;
       padding: 8px 14px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       color: #ffffff;
       background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 50%, #ffa502 100%);
@@ -347,8 +347,8 @@
 
     .gear-btn {
       position: relative;
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: none;
       background: var(--pill-bg);
@@ -363,8 +363,8 @@
     body.light-mode .gear-btn { color: #3b59b6; }
 
     .gear-btn svg {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
     }
 
     .gear-dot {
@@ -378,17 +378,18 @@
       border: 2px solid var(--bg-top);
     }
 
-    /* ====== 單人分數區 vs 真人即時 PK 計分板 ====== */
+    /* ====== 單人分數區 vs 真人多人即時 PK 計分板 ====== */
     .center-score-wrap {
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      width: 100%;
     }
 
     .big-score {
-      font-size: 52px;
+      font-size: 50px;
       font-weight: 900;
       line-height: 1;
       letter-spacing: 1px;
@@ -404,18 +405,19 @@
 
     body.light-mode .big-score.bump { color: #ff7b1c; }
 
+    /* 多人同步顏色即時 PK 計分板 */
     .pk-live-board {
       display: none;
       width: 100%;
-      background: rgba(11, 19, 50, 0.68);
+      background: rgba(10, 17, 46, 0.74);
       border: 1.5px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px;
-      padding: 8px 12px;
+      padding: 7px 10px;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
     body.light-mode .pk-live-board {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border-color: rgba(26, 38, 82, 0.18);
     }
 
@@ -423,110 +425,105 @@
       display: block;
     }
 
-    .pk-scores-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pk-side {
+    .pk-head-bar {
       display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .pk-side.right {
-      text-align: right;
-      align-items: flex-end;
-    }
-
-    .pk-player-tag {
-      font-size: 11px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
       font-weight: 800;
-      color: var(--subtext);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .online-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #95a5a6;
-      flex-shrink: 0;
-    }
-
-    .online-dot.on {
-      background: #2ed573;
-      box-shadow: 0 0 8px #2ed573;
-    }
-
-    .pk-num {
-      font-size: 24px;
-      font-weight: 900;
-      line-height: 1.15;
-      transition: transform 0.15s;
-    }
-
-    .pk-num.me { color: #48dbfb; }
-    .pk-num.rival { color: #ff6b81; }
-    body.light-mode .pk-num.me { color: #0984e3; }
-    body.light-mode .pk-num.rival { color: #d63031; }
-
-    .pk-num.pulse {
-      transform: scale(1.22);
-    }
-
-    .pk-center-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
     }
 
     .pk-timer-pill {
       background: rgba(255, 211, 42, 0.2);
       border: 1px solid rgba(255, 211, 42, 0.55);
       color: #ffd32a;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
-      padding: 2px 9px;
+      padding: 2px 10px;
       border-radius: 999px;
     }
 
     body.light-mode .pk-timer-pill { color: #d35400; }
 
-    .pk-room-sub {
-      font-size: 11px;
-      color: var(--subtext);
-      font-weight: 700;
+    /* 多人卡片橫向即時榜（支援 2 至 12 人，每人固定專屬顏色） */
+    .pk-cards-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
     }
 
-    .vs-bar-track {
+    .pk-cards-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pk-p-card {
+      flex: 1 0 96px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid var(--p-color, #38bdf8);
+      border-radius: 12px;
+      padding: 5px 8px;
+      text-align: left;
+      position: relative;
+      min-width: 96px;
+    }
+
+    body.light-mode .pk-p-card {
+      background: rgba(26, 38, 82, 0.05);
+    }
+
+    .pk-p-card.is-me {
+      box-shadow: 0 0 10px var(--p-color, #38bdf8);
+    }
+
+    .pk-p-top {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-badge-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--p-color, #38bdf8);
+      box-shadow: 0 0 6px var(--p-color, #38bdf8);
+      flex-shrink: 0;
+    }
+
+    .pk-p-score {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--p-color, #38bdf8);
+      line-height: 1.15;
+      margin-top: 1px;
+    }
+
+    /* 多色比例總血條（每個人用自己專屬顏色佔比） */
+    .vs-multi-bar {
       width: 100%;
       height: 7px;
       border-radius: 999px;
-      background: #ff6b81;
+      background: rgba(255, 255, 255, 0.15);
       overflow: hidden;
       margin-top: 6px;
       display: flex;
     }
 
-    .vs-bar-me {
+    .vs-seg {
       height: 100%;
-      width: 50%;
-      background: linear-gradient(90deg, #00d2d3, #48dbfb);
       transition: width 0.3s ease;
     }
 
     .combo-meter {
-      height: 24px;
+      height: 22px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -551,7 +548,7 @@
     }
 
     .combo-txt {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       color: #ffd32a;
     }
@@ -564,8 +561,8 @@
     }
 
     .combo-pip {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.25);
     }
@@ -712,22 +709,22 @@
       100% { transform: translate3d(var(--dx), var(--dy), 0) rotate(160deg) scale(0.1); opacity: 0; }
     }
 
-    /* ====== 底部 3 格大方塊托盤 + 先輸觀戰橫幅 ====== */
+    /* ====== 底部托盤 + 觀戰列 ====== */
     .tray {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
       width: 100%;
-      min-height: 132px;
+      min-height: 126px;
       padding: 2px;
     }
 
     .spectator-box {
       grid-column: 1 / -1;
-      background: rgba(11, 19, 50, 0.72);
-      border: 1.5px dashed rgba(255, 211, 42, 0.65);
+      background: rgba(11, 19, 50, 0.76);
+      border: 1.5px dashed rgba(255, 211, 42, 0.7);
       border-radius: 16px;
-      padding: 14px 12px;
+      padding: 13px 12px;
       text-align: center;
       display: flex;
       flex-direction: column;
@@ -736,7 +733,7 @@
     }
 
     body.light-mode .spectator-box {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border-color: #e67e22;
     }
 
@@ -752,7 +749,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 126px;
+      height: 120px;
       touch-action: none;
       cursor: grab;
     }
@@ -792,7 +789,7 @@
       border-radius: 4px;
     }
 
-    /* ====== 彈出視窗 ====== */
+    /* ====== 彈出視窗與自訂時限 / 多人房間名單 ====== */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -809,14 +806,14 @@
 
     .modal-card {
       width: 100%;
-      max-width: 375px;
-      max-height: 86vh;
+      max-width: 385px;
+      max-height: 88vh;
       overflow-y: auto;
       background: var(--modal-bg);
       color: var(--text-main);
       border: 1.5px solid var(--input-border);
       border-radius: 24px;
-      padding: 20px 18px;
+      padding: 18px 16px;
       box-shadow: 0 22px 55px rgba(0, 0, 0, 0.6);
       animation: modalPop 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     }
@@ -827,8 +824,8 @@
     }
 
     .modal-card h3 {
-      margin: 0 0 10px;
-      font-size: 20px;
+      margin: 0 0 8px;
+      font-size: 19px;
       text-align: center;
     }
 
@@ -858,35 +855,76 @@
       border: none;
     }
 
+    /* 時限選擇膠囊列 (1m / 3m / 5m / 10m / ∞) */
+    .dur-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .dur-pill {
+      background: var(--input-bg);
+      color: var(--subtext);
+      border: 1.5px solid var(--input-border);
+      border-radius: 11px;
+      padding: 8px 2px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .dur-pill.active {
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      border-color: #7dd3fc;
+      box-shadow: 0 3px 10px rgba(56, 189, 248, 0.35);
+    }
+
     .lobby-box {
       background: var(--input-bg);
       border: 1.5px solid var(--input-border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
-      margin: 10px 0;
+      margin: 8px 0;
     }
 
     .room-code-big {
-      font-size: 36px;
+      font-size: 32px;
       font-weight: 900;
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       color: #ffd32a;
-      margin: 4px 0;
+      margin: 2px 0;
     }
 
     body.light-mode .room-code-big { color: #e67e22; }
 
-    .rival-lobby-pill {
-      display: inline-flex;
-      align-items: center;
+    /* 多人房間玩家列表（顯示每個人統一專屬色） */
+    .roster-list {
+      display: grid;
       gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
+      margin-top: 10px;
+      text-align: left;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .roster-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 5px solid var(--p-color, #38bdf8);
       font-size: 13px;
       font-weight: 800;
-      margin-top: 6px;
+    }
+
+    body.light-mode .roster-item {
+      background: rgba(26, 38, 82, 0.06);
     }
 
     .gameover-score-box {
@@ -907,21 +945,28 @@
 
     body.light-mode .gameover-big { color: #ff7b1c; }
 
-    .pk-compare-grid {
+    .rank-board {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 8px;
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 16px;
-      padding: 14px 10px;
+      gap: 7px;
       margin: 10px 0;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1.5px solid var(--p-color, #38bdf8);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-weight: 900;
     }
 
     .modal-card p, .modal-card li {
-      font-size: 13px;
-      line-height: 1.55;
+      font-size: 12.5px;
+      line-height: 1.5;
       color: var(--subtext);
     }
   </style>
@@ -950,7 +995,7 @@
       </div>
 
       <div style="margin-bottom: 12px;">
-        <label class="field-label" id="t_nickLabel">玩家暱稱（顯示於好友即時對戰）</label>
+        <label class="field-label" id="t_nickLabel">玩家暱稱（顯示於多人對戰排行榜）</label>
         <input type="text" id="phoneInput" class="input-box" placeholder="輸入你嘅暱稱" maxlength="14" />
       </div>
 
@@ -1006,36 +1051,19 @@
     <div class="center-score-wrap">
       <div class="big-score" id="scoreVal">0</div>
 
-      <!-- 真人即時連線 PK 計分板 -->
+      <!-- 多人固定專屬色即時 PK 計分板 -->
       <div class="pk-live-board" id="pkLiveBoard">
-        <div class="pk-scores-row">
-          <div class="pk-side">
-            <div class="pk-player-tag">
-              <span class="online-dot on"></span>
-              <span id="pkMyName">我</span>
-            </div>
-            <div class="pk-num me" id="pkMyScore">0</div>
-          </div>
-
-          <div class="pk-center-info">
-            <div class="pk-timer-pill" id="battleTimerTxt">⏱ 03:00</div>
-            <div class="pk-room-sub">
-              <span id="pkRoomBadge">#----</span> ·
-              <button class="link-btn" id="t_leavePkBtn" onclick="exitBattleMode()">退出</button>
-            </div>
-          </div>
-
-          <div class="pk-side right">
-            <div class="pk-player-tag">
-              <span class="online-dot" id="rivalOnlineDot"></span>
-              <span id="pkRivalName">等待對手...</span>
-            </div>
-            <div class="pk-num rival" id="pkRivalScore">0</div>
-          </div>
+        <div class="pk-head-bar">
+          <span>
+            <span id="pkRoomBadge">#----</span> ·
+            <span id="pkAliveTxt" style="color:var(--subtext);">1 人在線</span>
+          </span>
+          <span class="pk-timer-pill" id="battleTimerTxt">⏱ 03:00</span>
+          <button class="link-btn" id="t_leavePkBtn" onclick="exitBattleMode()">退出</button>
         </div>
-        <div class="vs-bar-track">
-          <div class="vs-bar-me" id="vsBarMe"></div>
-        </div>
+
+        <div class="pk-cards-strip" id="pkCardsStrip"></div>
+        <div class="vs-multi-bar" id="vsMultiBar"></div>
       </div>
 
       <div class="combo-meter" id="comboMeter">
@@ -1053,7 +1081,7 @@
       <div class="board" id="board"></div>
     </div>
 
-    <!-- 底部 3 格方塊托盤（先輸時自動變觀戰等待提示） -->
+    <!-- 底部托盤 -->
     <div class="tray" id="tray"></div>
   </div>
 
@@ -1111,35 +1139,53 @@
     </div>
   </div>
 
-  <!-- ====== 好友即時連線對戰大堂 ====== -->
+  <!-- ====== 多人自訂對戰房間大堂 ====== -->
   <div class="modal-backdrop" id="battleModal">
     <div class="modal-card">
-      <h3 id="t_pkModalTitle">⚔️ 好友即時連線對戰</h3>
-      <p id="t_pkModalDesc" style="text-align:center;margin-top:-4px;">輸入相同 4 位房號即可即時連線，全程直播雙方分數、同題目限時 3 分鐘對決！</p>
+      <h3 id="t_pkModalTitle">⚔️ 多人對戰房間</h3>
+      <p id="t_pkModalDesc" style="text-align:center;margin-top:-4px;margin-bottom:10px;">支援 2–12 人同房競技！每人分配全場統一專屬顏色，同題目即時直播排名！</p>
 
+      <!-- 開房 / 入房設定頁 -->
       <div id="pkSetupPane">
-        <button class="main-btn" id="t_createRoomBtn" style="margin-top:4px;margin-bottom:14px;padding:13px;font-size:16px;" onclick="createLiveRoom()">🎲 建立新對戰房間</button>
-
-        <label class="field-label" id="t_joinRoomLbl">或者輸入好友嘅 4 位房號加入：</label>
-        <div style="display:flex;gap:8px;">
-          <input type="text" id="joinRoomCode" class="input-box" style="padding:11px;font-weight:900;letter-spacing:2px;text-align:center;" placeholder="8888" maxlength="6" inputmode="numeric" />
-          <button class="menu-btn primary" id="t_joinRoomBtn" style="width:auto;padding:0 18px;white-space:nowrap;" onclick="joinLiveRoomFromInput()">🚀 加入</button>
+        <label class="field-label" id="t_customRoomLbl">1. 自訂房號（可自訂英文/數字，留空則隨機 4 位）</label>
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <input type="text" id="customRoomInput" class="input-box" style="padding:10px 12px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;" placeholder="例如：8888 或 1C" maxlength="8" />
+          <button class="lang-mini-btn" id="t_randCodeBtn" onclick="fillRandomRoomCode()" style="border-radius:12px;padding:0 12px;">🎲 隨機</button>
         </div>
+
+        <label class="field-label" id="t_durSelectLbl">2. 對戰時限（開房時套用，亦可在房內更改）</label>
+        <div class="dur-selector" id="setupDurBox">
+          <button type="button" class="dur-pill" data-sec="60" onclick="selectRoomDuration(60)">1分鐘</button>
+          <button type="button" class="dur-pill active" data-sec="180" onclick="selectRoomDuration(180)">3分鐘</button>
+          <button type="button" class="dur-pill" data-sec="300" onclick="selectRoomDuration(300)">5分鐘</button>
+          <button type="button" class="dur-pill" data-sec="600" onclick="selectRoomDuration(600)">10分鐘</button>
+          <button type="button" class="dur-pill" data-sec="0" onclick="selectRoomDuration(0)">∞ 無限</button>
+        </div>
+
+        <button class="main-btn" id="t_enterRoomBtn" style="margin-top:4px;padding:13px;" onclick="enterCustomOrRandomRoom()">🚀 建立 / 加入對戰房間</button>
       </div>
 
+      <!-- 已入房多人候機室 -->
       <div id="pkLobbyPane" style="display:none;">
         <div class="lobby-box">
-          <div id="t_roomCodeTitle" style="font-size:12px;color:var(--subtext);font-weight:700;">對戰房號（傳俾朋友輸入）</div>
+          <div id="t_roomCodeTitle" style="font-size:12px;color:var(--subtext);font-weight:700;">房間號碼（朋友輸入同一房號即可入房）</div>
           <div class="room-code-big" id="lobbyRoomCode">----</div>
-          <button class="lang-mini-btn" id="t_copyInviteBtn" onclick="copyRoomInvite()" style="margin:4px 0 8px;">📋 複製房號邀請好友</button>
-          <div>
-            <div class="rival-lobby-pill">
-              <span class="online-dot" id="lobbyRivalDot"></span>
-              <span id="lobbyRivalTxt">等待好友入房中...</span>
-            </div>
+          <button class="lang-mini-btn" id="t_copyInviteBtn" onclick="copyRoomInvite()" style="margin:3px 0 10px;">📋 複製房號邀請班Friend</button>
+
+          <label class="field-label" id="t_lobbyDurLbl" style="text-align:left;margin-top:4px;">⏱ 本局對戰時限：</label>
+          <div class="dur-selector" id="lobbyDurBox" style="margin-bottom:8px;">
+            <button type="button" class="dur-pill" data-sec="60" onclick="selectRoomDuration(60, true)">1分鐘</button>
+            <button type="button" class="dur-pill active" data-sec="180" onclick="selectRoomDuration(180, true)">3分鐘</button>
+            <button type="button" class="dur-pill" data-sec="300" onclick="selectRoomDuration(300, true)">5分鐘</button>
+            <button type="button" class="dur-pill" data-sec="600" onclick="selectRoomDuration(600, true)">10分鐘</button>
+            <button type="button" class="dur-pill" data-sec="0" onclick="selectRoomDuration(0, true)">∞ 無限</button>
           </div>
+
+          <div style="font-size:12px;font-weight:800;text-align:left;color:var(--subtext);" id="lobbyCountTxt">房內玩家 (1)：</div>
+          <div class="roster-list" id="lobbyRosterList"></div>
         </div>
-        <button class="main-btn" id="t_startMatchBtn" style="margin-top:8px;padding:13px;font-size:15px;" onclick="triggerSharedMatchStart()">🔥 同步開始對戰！</button>
+
+        <button class="main-btn" id="t_startMatchBtn" style="margin-top:8px;padding:13px;font-size:15px;" onclick="triggerSharedMatchStart()">🔥 全房同步開始對戰！</button>
         <button class="menu-btn" id="t_leaveLobbyBtn" style="justify-content:center;margin-top:8px;color:#ff6b81;" onclick="exitBattleMode();closeModal('battleModal');">離開房間</button>
       </div>
 
@@ -1147,25 +1193,14 @@
     </div>
   </div>
 
-  <!-- ====== 對戰即時結算 / 觀戰等待視窗 ====== -->
+  <!-- ====== 多人對戰結算 / 觀戰等待視窗 ====== -->
   <div class="modal-backdrop" id="resultModal">
     <div class="modal-card" style="text-align:center;">
-      <h3 id="resultTitle" style="font-size:21px;">🏆 對戰結果</h3>
-      <p id="resultSummary" style="font-size:15px;color:var(--text-main);font-weight:900;margin:4px 0 8px;"></p>
+      <h3 id="resultTitle" style="font-size:21px;">🏆 對戰排行榜</h3>
+      <p id="resultSummary" style="font-size:14px;color:var(--text-main);font-weight:900;margin:4px 0 8px;"></p>
 
-      <div class="pk-compare-grid">
-        <div>
-          <div id="resMyName" style="font-size:12px;color:var(--subtext);font-weight:800;">我</div>
-          <div id="resMyScore" style="font-size:26px;font-weight:900;color:#48dbfb;">0</div>
-        </div>
-        <div style="font-size:16px;font-weight:900;color:#ffd32a;">VS</div>
-        <div>
-          <div id="resRivalName" style="font-size:12px;color:var(--subtext);font-weight:800;">對手</div>
-          <div id="resRivalScore" style="font-size:26px;font-weight:900;color:#ff6b81;">0</div>
-        </div>
-      </div>
+      <div class="rank-board" id="resultRankBoard"></div>
 
-      <!-- 對手未玩完時自動鎖死，防止強制重置對手 -->
       <button class="main-btn" id="t_rematchBtn" style="margin-top:8px;padding:13px;font-size:15px;" onclick="requestRematch()">🔄 同房再戰一局</button>
       <button class="menu-btn" id="t_closeResultBtn" style="justify-content:center;margin-top:8px;" onclick="closeModal('resultModal')">返回棋盤觀戰</button>
     </div>
@@ -1192,7 +1227,7 @@
         <ul>
           <li><strong>電郵驗證用途</strong>：您輸入的電郵地址僅用於透過加密 EmailJS 發送一次性 6 位登入驗證碼，絕不用於廣告推銷或轉交第三方。</li>
           <li><strong>永久免重登與本機儲存</strong>：驗證通過後，登入狀態、最高分數、復活卡、語言及音效主題設定僅儲存於您的手機本機（LocalStorage 及 Cookie）。</li>
-          <li><strong>即時好友對戰</strong>：對戰房間僅透過加密 WebSocket 同步雙方暱稱、本局即時分數與方塊序列種子，絕不公開您的電郵地址。</li>
+          <li><strong>多人即時對戰</strong>：對戰房間僅透過加密 WebSocket 同步房內玩家暱稱、代表顏色、即時分數與方塊序列種子，絕不公開您的電郵地址。</li>
           <li><strong>刪除紀錄</strong>：您可隨時於右上角「⚙️設定 → 登出帳號」清除本機登入資料。</li>
         </ul>
       </div>
@@ -1201,7 +1236,7 @@
         <ul>
           <li><strong>Email Verification</strong>: Your email address is used solely to send a one-time 6-digit login code via encrypted EmailJS and is never shared or used for marketing.</li>
           <li><strong>Persistent Local Storage</strong>: Once verified, your login session, high scores, revive cards, language, and theme settings are stored locally on your device.</li>
-          <li><strong>Live Friend PK</strong>: Battle rooms only sync player nicknames, live match scores, and block seeds over encrypted WebSockets. Your email remains private.</li>
+          <li><strong>Multiplayer Live PK</strong>: Battle rooms only sync player nicknames, assigned colors, live match scores, and block seeds over encrypted WebSockets. Your email remains private.</li>
           <li><strong>Data Removal</strong>: You can clear your saved login anytime via Settings → Log Out.</li>
         </ul>
       </div>
@@ -1210,6 +1245,22 @@
   </div>
 
   <script>
+    // ====== 全場統一玩家專屬顏色表（所有手機睇同一個人保證係同一隻色！） ======
+    const PLAYER_COLORS = [
+      { hex: "#38bdf8", zh: "藍", en: "Blue" },     // 1P 湖水藍
+      { hex: "#ff5c77", zh: "紅", en: "Red" },      // 2P 烈焰紅
+      { hex: "#2ed573", zh: "綠", en: "Green" },    // 3P 翡翠綠
+      { hex: "#ffbe2e", zh: "黃", en: "Gold" },     // 4P 琥珀金
+      { hex: "#c084fc", zh: "紫", en: "Purple" },   // 5P 水晶紫
+      { hex: "#ff7f32", zh: "橙", en: "Orange" },   // 6P 活力橙
+      { hex: "#00e1d9", zh: "青", en: "Cyan" },     // 7P 薄荷青
+      { hex: "#f472b6", zh: "粉", en: "Pink" },     // 8P 炫彩粉
+      { hex: "#a3e635", zh: "檸", en: "Lime" },     // 9P 青檸綠
+      { hex: "#fb7185", zh: "珊", en: "Coral" },    // 10P 珊瑚紅
+      { hex: "#818cf8", zh: "靛", en: "Indigo" },   // 11P 皇室靛
+      { hex: "#facc15", zh: "金", en: "Yellow" }    // 12P 閃電黃
+    ];
+
     // ====== 多語言字典（繁體中文 / English） ======
     let currentLang = localStorage.getItem("bk_lang") === "en" ? "en" : "zh";
 
@@ -1217,7 +1268,7 @@
       zh: {
         authSub: "極速絲滑版 · 驗證一次永久免重登",
         emailLabel: "電子郵件地址 (建議使用個人 Gmail)",
-        nickLabel: "玩家暱稱（顯示於好友即時對戰）",
+        nickLabel: "玩家暱稱（顯示於多人對戰排行榜）",
         nickPh: "輸入你嘅暱稱",
         otpLabel: "6 位電郵驗證碼",
         otpPh: "6 位數字",
@@ -1229,9 +1280,7 @@
         pkTopBtn: "⚔️ 好友對戰",
         pkInRoomBtn: "⚔️ 房 #",
         leavePk: "退出",
-        waitingRival: "等待對手...",
-        me: "我",
-        rival: "對手",
+        meTag: " (我)",
         goTitle: "💥 棋盤無位擺啦！",
         goScoreLbl: "本局得分",
         goBestLbl: "最高紀錄：",
@@ -1255,27 +1304,32 @@
         logoutRowLbl: "🚪 登出帳號",
         clearAct: "清除登入",
         resumeBtn: "繼續遊戲",
-        pkModalTitle: "⚔️ 好友即時連線對戰",
-        pkModalDesc: "輸入相同 4 位房號即可即時連線，全程直播雙方分數、同題目限時 3 分鐘對決！",
-        createRoomBtn: "🎲 建立新對戰房間",
-        joinRoomLbl: "或者輸入好友嘅 4 位房號加入：",
-        joinRoomBtn: "🚀 加入",
-        roomCodeTitle: "對戰房號（傳俾朋友輸入）",
-        copyInviteBtn: "📋 複製房號邀請好友",
-        waitingLobby: "⏳ 等待好友輸入房號入房...",
-        rivalJoinedLobby: name => `🟢 對手「${name}」已連線入房！`,
-        startMatchBtn: "🔥 同步開始對戰！",
-        matchInProgressLock: "⏳ 對戰進行中（等雙方玩完先可再開）",
+        pkModalTitle: "⚔️ 多人對戰房間",
+        pkModalDesc: "支援 2–12 人同房競技！每人分配全場統一專屬顏色，同題目即時直播排名！",
+        customRoomLbl: "1. 自訂房號（可打英文/數字，留空自動隨機 4 位）",
+        customRoomPh: "例如：8888 或 1C",
+        randCodeBtn: "🎲 隨機",
+        durSelectLbl: "2. 對戰時限（1 / 3 / 5 / 10 分鐘或 ∞ 無限時）",
+        lobbyDurLbl: "⏱ 本局對戰時限：",
+        durLabels: { 60: "1分鐘", 180: "3分鐘", 300: "5分鐘", 600: "10分鐘", 0: "∞ 無限" },
+        infTimer: "⏱ ∞ 無限時",
+        enterRoomBtn: "🚀 建立 / 加入對戰房間",
+        roomCodeTitle: "房間號碼（朋友輸入同一房號即可入房）",
+        copyInviteBtn: "📋 複製房號邀請班Friend",
+        rosterCount: n => `房內玩家 (${n} 人) — 顏色全場統一：`,
+        aliveCount: (alive, total) => `${alive}/${total} 激戰中`,
+        onlineCount: n => `${n} 人在房`,
+        startMatchBtn: "🔥 全房同步開始對戰！",
+        matchInProgressLock: "⏳ 對手仲未輸，稍等一陣。",
         leaveLobbyBtn: "離開房間",
         closeModalBtn: "返回畫面",
-        resTitleWait: "👀 你已塞滿棋盤！",
-        resTitleDone: "🏆 對戰結果",
+        resTitleWait: "👀 你已塞滿棋盤",
+        resTitleDone: "🏆 多人對戰最終排名",
         rematchBtn: "🔄 同房再戰一局",
-        rematchWaitLock: "⏳ 對手仲玩緊，請乖乖等對手完成...",
+        // 指定提示語
+        waitPrompt: "對手仲未輸，稍等一陣。",
         closeResultBtn: "返回棋盤觀戰",
-        spectatorTrayTxt: "👀 你已無位再擺！乖乖等緊對手玩埋呢局...",
-        spectatorOpenBtn: "📊 查看即時比分視窗",
-        toastNoResetPk: "⛔ 對戰進行中唔可以重開！輸咗要乖乖等對手玩完！",
+        spectatorOpenBtn: "📊 查看即時排行榜",
         logoutConfirmTitle: "🚪 確定登出帳號？",
         logoutConfirmDesc: "登出後本機免登入紀錄會清除，下次需要重新收電郵驗證碼。",
         cancelBtn: "取消",
@@ -1289,27 +1343,25 @@
         errExpired: "⚠️ 驗證碼已過期，請重新發送。",
         errWrongOtp: "⚠️ 驗證碼唔正確，請檢查最新一封電郵。",
         toastLoggedOut: "已登出帳號",
-        toastNeedRoom: "⚠️ 請先輸入 4 位房號！",
-        toastConnecting: "🔄 正在連線對戰伺服器...",
-        toastInviteCopied: "✅ 房號邀請已複製！快傳俾好友入房！",
-        toastRivalIn: name => `⚡ 對手「${name}」已進入房間！`,
-        toastRivalTopOut: "💥 對手棋盤已塞滿！把握最後機會衝分！",
+        toastConnecting: code => `🔄 已進入房間 #${code}，正在同步玩家...`,
+        toastInviteCopied: "✅ 房號邀請已複製！快傳去群組叫齊人入房！",
+        toastPlayerIn: name => `⚡ 玩家「${name}」加入了房間！`,
+        toastPlayerOut: name => `💥 「${name}」已經塞爆棋盤！`,
         toastCardUsed: "😊 今日已經領取過免費復活卡，聽日再嚟！",
         toastCardGot: "🎁 成功領取 1 張復活卡！單人塞滿時自動救場！",
         reviveBanner: "💖 復活卡救場！",
         reviveSub: "中央方塊已震碎",
-        pkStartBanner: "⚔️ 對戰開始！",
+        pkStartBanner: "⚔️ 全房開戰！",
         perfectBanner: "👑 PERFECT 全清棋盤！",
-        winTxt: "🎉 恭喜勝出！雙方已完成，你擊敗咗對手！",
-        loseTxt: "💪 對手勝出！雙方已完成，再戰一局報仇！",
-        tieTxt: "🤝 勢均力敵！雙方平手！",
-        soloFinishWait: "⏳ 你已無位再擺，正在即時觀戰對手衝分...",
-        toppedOutTag: " (已塞滿)"
+        champTxt: name => `👑 本局冠軍：${name}！`,
+        youWinTxt: "🎉 恭喜奪冠！你攞咗全房第一名！",
+        toppedOutTag: " (已輸)",
+        playingTag: " (激戰中)"
       },
       en: {
         authSub: "120fps Smooth Edition · Verify Once & Stay Signed In",
         emailLabel: "Email Address (Personal Gmail recommended)",
-        nickLabel: "Nickname (Shown in Live Friend PK)",
+        nickLabel: "Nickname (Shown on Multiplayer Leaderboard)",
         nickPh: "Enter your nickname",
         otpLabel: "6-Digit Email Code",
         otpPh: "6-digit code",
@@ -1318,12 +1370,10 @@
         agreePrefix: "I have read and agree to the",
         privacyLink: "Privacy Policy",
         startBtn: "Start Game",
-        pkTopBtn: "⚔️ Friend PK",
+        pkTopBtn: "⚔️ Multiplayer PK",
         pkInRoomBtn: "⚔️ Room #",
         leavePk: "Leave",
-        waitingRival: "Waiting...",
-        me: "YOU",
-        rival: "RIVAL",
+        meTag: " (YOU)",
         goTitle: "💥 No More Moves!",
         goScoreLbl: "SCORE",
         goBestLbl: "BEST: ",
@@ -1347,27 +1397,31 @@
         logoutRowLbl: "🚪 Log Out",
         clearAct: "Clear",
         resumeBtn: "Resume Game",
-        pkModalTitle: "⚔️ Live Friend PK",
-        pkModalDesc: "Enter the same 4-digit room code to see each other's score LIVE! Same block sequence, 3-minute battle!",
-        createRoomBtn: "🎲 Create New PK Room",
-        joinRoomLbl: "Or enter your friend's 4-digit room code:",
-        joinRoomBtn: "🚀 Join",
-        roomCodeTitle: "Room Code (Share with your friend)",
+        pkModalTitle: "⚔️ Multiplayer PK Room",
+        pkModalDesc: "2–12 players live room! Everyone gets a unique global color synced across all screens!",
+        customRoomLbl: "1. Custom Room Code (Letters/Numbers, blank = random)",
+        customRoomPh: "e.g. 8888 or ROOM1",
+        randCodeBtn: "🎲 Random",
+        durSelectLbl: "2. Match Duration (1 / 3 / 5 / 10 mins or ∞ Endless)",
+        lobbyDurLbl: "⏱ Match Duration:",
+        durLabels: { 60: "1m", 180: "3m", 300: "5m", 600: "10m", 0: "∞" },
+        infTimer: "⏱ ∞ Endless",
+        enterRoomBtn: "🚀 Create / Join PK Room",
+        roomCodeTitle: "Room Code (Friends enter this exact code)",
         copyInviteBtn: "📋 Copy Room Invite",
-        waitingLobby: "⏳ Waiting for friend to join room...",
-        rivalJoinedLobby: name => `🟢 Rival "${name}" is connected!`,
+        rosterCount: n => `Players in Room (${n}) — Synced Colors:`,
+        aliveCount: (alive, total) => `${alive}/${total} Alive`,
+        onlineCount: n => `${n} Online`,
         startMatchBtn: "🔥 Start Synced Match!",
-        matchInProgressLock: "⏳ Match in progress (Wait until both finish)",
+        matchInProgressLock: "⏳ Opponents haven't lost yet, wait a moment.",
         leaveLobbyBtn: "Leave Room",
         closeModalBtn: "Back to Game",
-        resTitleWait: "👀 You Topped Out!",
-        resTitleDone: "🏆 Match Result",
+        resTitleWait: "👀 You Topped Out",
+        resTitleDone: "🏆 Final Standings",
         rematchBtn: "🔄 Rematch in Same Room",
-        rematchWaitLock: "⏳ Rival still playing, please wait...",
+        waitPrompt: "Opponents haven't lost yet, wait a moment.",
         closeResultBtn: "Watch Board",
-        spectatorTrayTxt: "👀 Out of moves! Waiting for rival to finish...",
-        spectatorOpenBtn: "📊 Open Live Scoreboard",
-        toastNoResetPk: "⛔ Cannot restart mid-PK! Wait for your rival to finish!",
+        spectatorOpenBtn: "📊 Live Leaderboard",
         logoutConfirmTitle: "🚪 Log Out?",
         logoutConfirmDesc: "Your saved login on this device will be cleared.",
         cancelBtn: "Cancel",
@@ -1381,22 +1435,20 @@
         errExpired: "⚠️ Code expired. Please send a new code.",
         errWrongOtp: "⚠️ Incorrect 6-digit code.",
         toastLoggedOut: "Logged out successfully",
-        toastNeedRoom: "⚠️ Please enter a 4-digit room code!",
-        toastConnecting: "🔄 Connecting to live PK room...",
-        toastInviteCopied: "✅ Room invite copied! Send it to your friend!",
-        toastRivalIn: name => `⚡ "${name}" joined the room!`,
-        toastRivalTopOut: "💥 Opponent topped out! Push your score!",
+        toastConnecting: code => `🔄 Joined Room #${code}, syncing players...`,
+        toastInviteCopied: "✅ Room invite copied! Share it with your friends!",
+        toastPlayerIn: name => `⚡ "${name}" joined the room!`,
+        toastPlayerOut: name => `💥 "${name}" topped out!`,
         toastCardUsed: "😊 Daily revive card already claimed today!",
         toastCardGot: "🎁 Claimed 1 Revive Card! Auto-saves in solo mode!",
         reviveBanner: "💖 REVIVE CARD!",
         reviveSub: "Center blocks cleared",
-        pkStartBanner: "⚔️ PK START!",
+        pkStartBanner: "⚔️ MATCH START!",
         perfectBanner: "👑 PERFECT CLEAR!",
-        winTxt: "🎉 YOU WIN! Both finished and you beat your rival!",
-        loseTxt: "💪 Rival won! Both finished—rematch now!",
-        tieTxt: "🤝 IT'S A TIE!",
-        soloFinishWait: "⏳ You topped out! Watching rival's live score...",
-        toppedOutTag: " (Out)"
+        champTxt: name => `👑 Champion: ${name}!`,
+        youWinTxt: "🎉 YOU WON #1 IN THE ROOM!",
+        toppedOutTag: " (Out)",
+        playingTag: " (Live)"
       }
     };
 
@@ -1428,7 +1480,6 @@
       document.getElementById("t_settingsTitle").textContent = t.settingsTitle;
       if (currentUser) {
         document.getElementById("userBadge").textContent = t.playerPrefix + currentUser.phone;
-        document.getElementById("pkMyName").textContent = currentUser.phone;
       }
       document.getElementById("t_langRowLbl").textContent = t.langRowLbl;
       document.getElementById("langStatusTxt").textContent = t.langName;
@@ -1445,14 +1496,22 @@
 
       document.getElementById("t_pkModalTitle").textContent = t.pkModalTitle;
       document.getElementById("t_pkModalDesc").textContent = t.pkModalDesc;
-      document.getElementById("t_createRoomBtn").textContent = t.createRoomBtn;
-      document.getElementById("t_joinRoomLbl").textContent = t.joinRoomLbl;
-      document.getElementById("t_joinRoomBtn").textContent = t.joinRoomBtn;
+      document.getElementById("t_customRoomLbl").textContent = t.customRoomLbl;
+      document.getElementById("customRoomInput").placeholder = t.customRoomPh;
+      document.getElementById("t_randCodeBtn").textContent = t.randCodeBtn;
+      document.getElementById("t_durSelectLbl").textContent = t.durSelectLbl;
+      document.getElementById("t_lobbyDurLbl").textContent = t.lobbyDurLbl;
+      document.getElementById("t_enterRoomBtn").textContent = t.enterRoomBtn;
       document.getElementById("t_roomCodeTitle").textContent = t.roomCodeTitle;
       document.getElementById("t_copyInviteBtn").textContent = t.copyInviteBtn;
       document.getElementById("t_leaveLobbyBtn").textContent = t.leaveLobbyBtn;
       document.getElementById("t_closePkModalBtn").textContent = t.closeModalBtn;
       document.getElementById("t_closeResultBtn").textContent = t.closeResultBtn;
+
+      document.querySelectorAll(".dur-pill").forEach(btn => {
+        const sec = Number(btn.dataset.sec);
+        btn.textContent = t.durLabels[sec];
+      });
 
       document.getElementById("t_logoutConfirmTitle").textContent = t.logoutConfirmTitle;
       document.getElementById("t_logoutConfirmDesc").textContent = t.logoutConfirmDesc;
@@ -1467,8 +1526,9 @@
       applySavedSound();
       applySavedTheme();
       updateCardDisplay();
+      updateBattleClock();
       refreshLivePkUI();
-      if (currentPieces.length > 0) renderTray();
+      if (currentPieces.length > 0 || myFinished) renderTray();
     }
 
     function toggleLanguage() {
@@ -1736,7 +1796,7 @@
       showToast(T().toastLoggedOut);
     }
 
-    // ====== 真・即時連線好友 PK 系統（嚴格防強制重置保護） ======
+    // ====== 多人即時對戰系統 (2-12+ 人 + 自訂房號/時限/∞ + 統一固定玩家顏色) ======
     const myClientId = "bk_" + Math.random().toString(36).slice(2, 10);
     const MQTT_BROKERS = [
       "wss://broker.emqx.io:8084/mqtt",
@@ -1747,6 +1807,8 @@
     let heartbeatTimer = null;
 
     let battleCode = null;
+    let myJoinTs = 0;
+    let roomDuration = 180; // 60 | 180 | 300 | 600 | 0 (0 = ∞ 無限時)
     let matchActive = false;
     let myFinished = false;
     let roomSeed = null;
@@ -1754,55 +1816,113 @@
     let battleSeconds = 180;
     let battleInterval = null;
 
-    let rivalData = {
-      id: null,
-      name: "",
-      score: 0,
-      combo: 0,
-      finished: false,
-      lastSeen: 0
-    };
+    // 儲存房內所有對手：{ [id]: { id, name, score, combo, finished, joinTs, lastSeen } }
+    let peersMap = {};
+    // 開局鎖定顏色表：{ [id]: colorIndex }，確保全場每部機睇每個人顏色 100% 一致
+    let lockedColorMap = {};
 
-    function resetRivalData() {
-      rivalData = { id: null, name: "", score: 0, combo: 0, finished: false, lastSeen: 0 };
+    function fillRandomRoomCode() {
+      document.getElementById("customRoomInput").value = String(Math.floor(1000 + Math.random() * 9000));
+      if (soundEnabled) SFX.pickup();
     }
 
-    // 判斷本局 PK 係咪真正完全結束（必須雙方都塞爆，或者 3 分鐘計時歸零）
-    function isPkRoundFinished() {
-      if (!matchActive) return true;
-      if (battleSeconds <= 0) return true;
-      if (rivalData.id) {
-        return myFinished && rivalData.finished;
-      }
-      return myFinished;
-    }
-
-    function createLiveRoom() {
-      const code = String(Math.floor(1000 + Math.random() * 9000));
-      connectToPkRoom(code);
-    }
-
-    function joinLiveRoomFromInput() {
-      const code = document.getElementById("joinRoomCode").value.trim();
-      if (!code) {
-        showToast(T().toastNeedRoom);
+    function selectRoomDuration(sec, broadcastIfInRoom = false) {
+      if (matchActive && !isPkRoundFinished()) {
+        showToast(T().waitPrompt);
         return;
       }
-      connectToPkRoom(code);
+      roomDuration = Number(sec);
+      syncDurationPillsUI();
+      if (soundEnabled) SFX.pickup();
+      if (broadcastIfInRoom && battleCode) {
+        publishPkMsg({ type: "cfg", duration: roomDuration });
+      }
+    }
+
+    function syncDurationPillsUI() {
+      document.querySelectorAll(".dur-pill").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.sec) === roomDuration);
+      });
+    }
+
+    function enterCustomOrRandomRoom() {
+      let raw = document.getElementById("customRoomInput").value.trim().toUpperCase();
+      raw = raw.replace(/[^A-Z0-9_-]/g, "");
+      if (!raw) {
+        raw = String(Math.floor(1000 + Math.random() * 9000));
+      }
+      connectToPkRoom(raw);
+    }
+
+    // 取得房內所有活躍玩家（包含自己），按入房時間穩定排序，保證所有裝置算出同一隻代表色！
+    function getAllRoomPlayers() {
+      const now = Date.now();
+      const meObj = {
+        id: myClientId,
+        name: currentUser ? currentUser.phone : "Player",
+        score: score,
+        combo: combo,
+        finished: myFinished,
+        joinTs: myJoinTs || now,
+        isMe: true,
+        online: true
+      };
+
+      const list = [meObj];
+      Object.values(peersMap).forEach(p => {
+        const isOnline = (now - p.lastSeen) < 12000;
+        // 對戰進行中保留已完場玩家紀錄；候機室只顯示在線玩家
+        if (isOnline || (matchActive && p.finished)) {
+          list.push({
+            id: p.id,
+            name: p.name,
+            score: p.score,
+            combo: p.combo,
+            finished: p.finished,
+            joinTs: p.joinTs || now,
+            isMe: false,
+            online: isOnline
+          });
+        }
+      });
+
+      // 按 joinTs + clientId 決定固定順序，令全場所有手機分配到一模一樣嘅顏色編號
+      list.sort((a, b) => (a.joinTs - b.joinTs) || a.id.localeCompare(b.id));
+
+      list.forEach((p, idx) => {
+        const cIdx = (lockedColorMap[p.id] !== undefined)
+          ? lockedColorMap[p.id]
+          : (idx % PLAYER_COLORS.length);
+        p.colorObj = PLAYER_COLORS[cIdx % PLAYER_COLORS.length];
+        p.colorHex = p.colorObj.hex;
+      });
+
+      return list;
+    }
+
+    // 檢查全房對戰係咪真正結束（所有在線玩家都塞爆，或者有計時模式下時間歸零）
+    function isPkRoundFinished() {
+      if (!matchActive) return true;
+      if (roomDuration > 0 && battleSeconds <= 0) return true;
+      const players = getAllRoomPlayers();
+      return players.every(p => p.finished || !p.online);
     }
 
     function connectToPkRoom(code, brokerIdx = 0) {
       disconnectMqttOnly();
       battleCode = code;
+      myJoinTs = Date.now();
       matchActive = false;
       myFinished = false;
-      resetRivalData();
+      peersMap = {};
+      lockedColorMap = {};
 
       document.getElementById("pkSetupPane").style.display = "none";
       document.getElementById("pkLobbyPane").style.display = "block";
       document.getElementById("lobbyRoomCode").textContent = code;
       document.getElementById("pkTopBtn").classList.add("in-room");
       document.getElementById("t_pkTopBtn").textContent = T().pkInRoomBtn + code;
+      syncDurationPillsUI();
       refreshLivePkUI();
 
       if (typeof mqtt === "undefined") {
@@ -1810,9 +1930,9 @@
         return;
       }
 
-      showToast(T().toastConnecting);
+      showToast(T().toastConnecting(code));
       const url = MQTT_BROKERS[brokerIdx];
-      currentTopic = "blockkok_live_v4/room_" + code;
+      currentTopic = "blockkok_multi_v5/room_" + code;
 
       mqttClient = mqtt.connect(url, {
         clientId: myClientId + "_" + Math.floor(Math.random() * 999),
@@ -1849,6 +1969,10 @@
       heartbeatTimer = setInterval(() => {
         if (battleCode) publishPkMsg({ type: "state" });
         refreshLivePkUI();
+        // 如果自己已塞爆等緊其他人，一旦最後一個對手離線或塞爆即刻結算
+        if (matchActive && myFinished && isPkRoundFinished()) {
+          concludeMatchNow();
+        }
       }, 1300);
     }
 
@@ -1856,10 +1980,12 @@
       if (!mqttClient || !mqttClient.connected || !currentTopic) return;
       const packet = Object.assign({
         id: myClientId,
-        name: currentUser ? currentUser.phone : T().me,
+        name: currentUser ? currentUser.phone : "Player",
         score: score,
         combo: combo,
         finished: myFinished,
+        joinTs: myJoinTs,
+        duration: roomDuration,
         matchActive: matchActive,
         seed: roomSeed,
         timeLeft: battleSeconds
@@ -1868,84 +1994,111 @@
     }
 
     function handleIncomingPkMsg(msg) {
-      const wasOffline = !rivalData.id;
-      const prevScore = rivalData.score;
-      const prevFinished = rivalData.finished;
-
-      rivalData.id = msg.id;
-      rivalData.name = msg.name || T().rival;
-      // 如果收到新開局訊號，先唔覆蓋舊分，交俾 launchSyncedBattle 清零
-      if (msg.type !== "start") {
-        rivalData.score = Number(msg.score || 0);
-        rivalData.combo = Number(msg.combo || 0);
-        rivalData.finished = Boolean(msg.finished);
+      if (msg.type === "leave") {
+        delete peersMap[msg.id];
+        refreshLivePkUI();
+        return;
       }
-      rivalData.lastSeen = Date.now();
 
-      if (wasOffline) {
+      const existing = peersMap[msg.id];
+      const wasNew = !existing;
+      const prevFinished = existing ? existing.finished : false;
+
+      peersMap[msg.id] = {
+        id: msg.id,
+        name: msg.name || "Player",
+        score: msg.type === "start" ? 0 : Number(msg.score || 0),
+        combo: msg.type === "start" ? 0 : Number(msg.combo || 0),
+        finished: msg.type === "start" ? false : Boolean(msg.finished),
+        joinTs: Number(msg.joinTs || Date.now()),
+        lastSeen: Date.now()
+      };
+
+      if (wasNew) {
         SFX.pickup();
-        showToast(T().toastRivalIn(rivalData.name));
+        showToast(T().toastPlayerIn(peersMap[msg.id].name));
         publishPkMsg({ type: "state" });
+      }
+
+      // 候機室同步房主選擇嘅對戰時限
+      if (msg.type === "cfg" && !matchActive && msg.duration !== undefined) {
+        roomDuration = Number(msg.duration);
+        syncDurationPillsUI();
       }
 
       if (msg.type === "join") {
         publishPkMsg({ type: "state" });
         if (matchActive && !isPkRoundFinished() && roomSeed) {
-          publishPkMsg({ type: "sync_join", seed: roomSeed, timeLeft: battleSeconds });
+          publishPkMsg({
+            type: "sync_join",
+            seed: roomSeed,
+            duration: roomDuration,
+            timeLeft: battleSeconds,
+            colorMap: lockedColorMap
+          });
         }
       }
 
-      // 剛入房同步正在進行嘅比賽（只限自己仲未開波嗰陣）
+      // 中途入房玩家同步加入當前對局
       if (msg.type === "sync_join" && msg.seed && !matchActive) {
-        launchSyncedBattle(msg.seed, msg.timeLeft || 180);
+        if (msg.colorMap) lockedColorMap = msg.colorMap;
+        roomDuration = Number(msg.duration !== undefined ? msg.duration : 180);
+        syncDurationPillsUI();
+        launchSyncedBattle(msg.seed, roomDuration, msg.timeLeft);
         return;
       }
 
-      // 嚴格防強制重置：只有當本局未開始，或者雙方都已經玩完，先接受新開局訊號！
+      // 只有本局未開始或全房都已經輸晒/完場，先接受新開局指令（嚴格防止先輸玩家重置其他人！）
       if (msg.type === "start" && msg.seed) {
         if (!matchActive || isPkRoundFinished()) {
           if (roomSeed !== msg.seed) {
-            launchSyncedBattle(msg.seed, msg.timeLeft || 180);
+            if (msg.colorMap) lockedColorMap = msg.colorMap;
+            roomDuration = Number(msg.duration !== undefined ? msg.duration : 180);
+            syncDurationPillsUI();
+            launchSyncedBattle(msg.seed, roomDuration, roomDuration);
           }
         }
         return;
       }
 
-      // 對手啱啱塞爆棋盤
-      if (!prevFinished && rivalData.finished && matchActive) {
+      // 有對手啱啱塞爆棋盤
+      if (!prevFinished && peersMap[msg.id].finished && matchActive) {
         if (!myFinished) {
-          showToast(T().toastRivalTopOut);
-        } else {
-          // 自己早就塞爆等緊對手，而家對手都塞爆埋 -> 正式宣佈勝負並解鎖再戰掣！
+          showToast(T().toastPlayerOut(peersMap[msg.id].name));
+        }
+        if (isPkRoundFinished()) {
           concludeMatchNow();
         }
-      }
-
-      if (rivalData.score > prevScore) {
-        const numEl = document.getElementById("pkRivalScore");
-        numEl.classList.remove("pulse");
-        void numEl.offsetWidth;
-        numEl.classList.add("pulse");
-        setTimeout(() => numEl.classList.remove("pulse"), 180);
       }
 
       refreshLivePkUI();
     }
 
     function triggerSharedMatchStart() {
-      // 如果對戰進行中而對手仲未輸，絕對禁止重開！
       if (matchActive && !isPkRoundFinished()) {
-        showToast(T().toastNoResetPk);
+        showToast(T().waitPrompt);
         return;
       }
+      // 開局前鎖定全房每個人嘅專屬顏色表並廣播，確保所有螢幕 100% 同色
+      const currentList = getAllRoomPlayers();
+      const cmap = {};
+      currentList.forEach((p, idx) => { cmap[p.id] = idx % PLAYER_COLORS.length; });
+      lockedColorMap = cmap;
+
       const newSeed = Math.floor(10000 + Math.random() * 900000);
-      publishPkMsg({ type: "start", seed: newSeed, timeLeft: 180 });
-      launchSyncedBattle(newSeed, 180);
+      publishPkMsg({
+        type: "start",
+        seed: newSeed,
+        duration: roomDuration,
+        timeLeft: roomDuration,
+        colorMap: cmap
+      });
+      launchSyncedBattle(newSeed, roomDuration, roomDuration);
     }
 
     function requestRematch() {
       if (battleCode && matchActive && !isPkRoundFinished()) {
-        showToast(T().toastNoResetPk);
+        showToast(T().waitPrompt);
         return;
       }
       closeModal("resultModal");
@@ -1958,25 +2111,31 @@
 
     function handleSettingsRestart() {
       if (battleCode && matchActive && !isPkRoundFinished()) {
-        showToast(T().toastNoResetPk);
+        showToast(T().waitPrompt);
         return;
       }
       closeModal("settingsModal");
       resetGame();
     }
 
-    function launchSyncedBattle(sharedSeed, startSec) {
+    function launchSyncedBattle(sharedSeed, durSec, remainSec) {
       closeModal("battleModal");
       closeModal("resultModal");
       closeModal("gameOverModal");
 
       roomSeed = sharedSeed;
       seedCounter = 1;
+      roomDuration = Number(durSec);
       matchActive = true;
       myFinished = false;
-      rivalData.score = 0;
-      rivalData.finished = false;
-      battleSeconds = startSec || 180;
+
+      Object.values(peersMap).forEach(p => {
+        p.score = 0;
+        p.combo = 0;
+        p.finished = false;
+      });
+
+      battleSeconds = roomDuration > 0 ? (remainSec || roomDuration) : 0;
 
       document.getElementById("scoreVal").style.display = "none";
       document.getElementById("pkLiveBoard").classList.add("active");
@@ -1984,15 +2143,21 @@
       updateBattleClock();
 
       clearInterval(battleInterval);
-      battleInterval = setInterval(() => {
-        battleSeconds--;
-        updateBattleClock();
-        if (battleSeconds <= 0) {
-          myFinished = true;
-          publishPkMsg({ type: "state" });
-          concludeMatchNow();
-        }
-      }, 1000);
+      if (roomDuration > 0) {
+        // 計時模式 (1 / 3 / 5 / 10 分鐘)
+        battleInterval = setInterval(() => {
+          battleSeconds--;
+          updateBattleClock();
+          if (battleSeconds <= 0) {
+            myFinished = true;
+            publishPkMsg({ type: "state" });
+            concludeMatchNow();
+          }
+        }, 1000);
+      } else {
+        // ∞ 無限時模式：無倒數限制，戰至全房最後一人塞爆為止！
+        battleInterval = null;
+      }
 
       initBoard();
       SFX.revive();
@@ -2011,21 +2176,48 @@
       openModal("resultModal");
     }
 
+    function updateBattleClock() {
+      const pill = document.getElementById("battleTimerTxt");
+      if (!pill) return;
+      if (roomDuration === 0) {
+        pill.textContent = T().infTimer;
+        return;
+      }
+      const sec = Math.max(0, battleSeconds);
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      pill.textContent = `⏱ ${m}:${s}`;
+    }
+
     function refreshLivePkUI() {
       const t = T();
-      const rivalOnline = rivalData.id && (Date.now() - rivalData.lastSeen < 8000);
+      const players = getAllRoomPlayers();
       const roundOver = isPkRoundFinished();
 
-      // 候機室狀態與「開始對戰」按鈕鎖定保護
-      const lobbyDot = document.getElementById("lobbyRivalDot");
-      const lobbyTxt = document.getElementById("lobbyRivalTxt");
-      const startMatchBtn = document.getElementById("t_startMatchBtn");
-      if (lobbyDot && lobbyTxt) {
-        lobbyDot.classList.toggle("on", Boolean(rivalOnline));
-        lobbyTxt.textContent = rivalOnline
-          ? t.rivalJoinedLobby(rivalData.name)
-          : t.waitingLobby;
+      // 1. 更新候機室名單（每個人顯示全場統一專屬色圓點同色條）
+      const countEl = document.getElementById("lobbyCountTxt");
+      const rosterEl = document.getElementById("lobbyRosterList");
+      if (countEl && rosterEl) {
+        countEl.textContent = t.rosterCount(players.length);
+        rosterEl.innerHTML = "";
+        players.forEach((p, i) => {
+          const row = document.createElement("div");
+          row.className = "roster-item";
+          row.style.setProperty("--p-color", p.colorHex);
+          const colorName = currentLang === "zh" ? p.colorObj.zh : p.colorObj.en;
+          const leftSpan = document.createElement("span");
+          leftSpan.innerHTML = `<span style="color:${p.colorHex};">● [${colorName}]</span> ${escapeHtml(p.name)}${p.isMe ? t.meTag : ""}`;
+          const rightSpan = document.createElement("span");
+          rightSpan.style.fontSize = "12px";
+          rightSpan.style.color = p.colorHex;
+          rightSpan.textContent = `P${i + 1}`;
+          row.appendChild(leftSpan);
+          row.appendChild(rightSpan);
+          rosterEl.appendChild(row);
+        });
       }
+
+      const startMatchBtn = document.getElementById("t_startMatchBtn");
       if (startMatchBtn) {
         if (matchActive && !roundOver) {
           startMatchBtn.disabled = true;
@@ -2036,64 +2228,96 @@
         }
       }
 
-      // 頂部即時 PK 計分板
-      document.getElementById("pkMyName").textContent =
-        (currentUser ? currentUser.phone : t.me) + (myFinished ? t.toppedOutTag : "");
-      document.getElementById("pkMyScore").textContent = score.toLocaleString();
+      // 2. 更新遊戲頂部多人即時排行榜（按分數高低排序，每張卡用該玩家固定專屬色！）
+      const aliveCnt = players.filter(p => !p.finished && p.online).length;
+      document.getElementById("pkAliveTxt").textContent = matchActive
+        ? t.aliveCount(aliveCnt, players.length)
+        : t.onlineCount(players.length);
 
-      const rDot = document.getElementById("rivalOnlineDot");
-      rDot.classList.toggle("on", Boolean(rivalOnline));
+      const ranked = [...players].sort((a, b) => b.score - a.score);
+      const stripEl = document.getElementById("pkCardsStrip");
+      stripEl.innerHTML = "";
 
-      if (rivalData.id) {
-        document.getElementById("pkRivalName").textContent =
-          rivalData.name + (rivalData.finished ? t.toppedOutTag : "");
-        document.getElementById("pkRivalScore").textContent = rivalData.score.toLocaleString();
-      } else {
-        document.getElementById("pkRivalName").textContent = t.waitingRival;
-        document.getElementById("pkRivalScore").textContent = "0";
-      }
+      ranked.forEach((p, rankIdx) => {
+        const card = document.createElement("div");
+        card.className = "pk-p-card" + (p.isMe ? " is-me" : "");
+        card.style.setProperty("--p-color", p.colorHex);
+        const statusIcon = p.finished ? "💥" : (rankIdx === 0 && p.score > 0 ? "👑" : `#${rankIdx + 1}`);
+        card.innerHTML = `
+          <div class="pk-p-top">
+            <span class="color-badge-dot"></span>
+            <span>${statusIcon} ${escapeHtml(p.name)}${p.isMe ? t.meTag : ""}</span>
+          </div>
+          <div class="pk-p-score">${p.score.toLocaleString()}</div>
+        `;
+        stripEl.appendChild(card);
+      });
 
-      const total = score + rivalData.score;
-      const myPct = total === 0 ? 50 : Math.max(12, Math.min(88, Math.round((score / total) * 100)));
-      document.getElementById("vsBarMe").style.width = myPct + "%";
+      // 3. 更新多色比例拉鋸條（按固定入房順序渲染每個人專屬顏色佔比，所有螢幕視覺完全一致）
+      const barEl = document.getElementById("vsMultiBar");
+      barEl.innerHTML = "";
+      const totalScore = players.reduce((acc, p) => acc + p.score, 0);
+      players.forEach(p => {
+        const seg = document.createElement("div");
+        seg.className = "vs-seg";
+        seg.style.background = p.colorHex;
+        const pct = totalScore === 0
+          ? (100 / players.length)
+          : Math.max(6, (p.score / totalScore) * 100);
+        seg.style.width = pct + "%";
+        barEl.appendChild(seg);
+      });
 
-      // 更新結算 / 觀戰視窗按鈕鎖定狀態
-      renderResultModalNumbers();
+      // 4. 更新結算 / 觀戰排行視窗
+      renderResultModalNumbers(ranked, roundOver);
     }
 
-    function updateBattleClock() {
-      const sec = Math.max(0, battleSeconds);
-      const m = String(Math.floor(sec / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      document.getElementById("battleTimerTxt").textContent = `⏱ ${m}:${s}`;
-    }
-
-    function renderResultModalNumbers() {
+    function renderResultModalNumbers(ranked, roundOver) {
       const t = T();
-      const roundOver = isPkRoundFinished();
       const rematchBtn = document.getElementById("t_rematchBtn");
+      const boardEl = document.getElementById("resultRankBoard");
+      if (!boardEl) return;
 
-      document.getElementById("resMyName").textContent = currentUser ? currentUser.phone : t.me;
-      document.getElementById("resMyScore").textContent = score.toLocaleString();
-      document.getElementById("resRivalName").textContent =
-        (rivalData.name || t.rival) + (!roundOver ? " ⚡" : "");
-      document.getElementById("resRivalScore").textContent = rivalData.score.toLocaleString();
+      boardEl.innerHTML = "";
+      ranked.forEach((p, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const stateTag = p.finished ? t.toppedOutTag : (!roundOver ? t.playingTag : "");
+        const row = document.createElement("div");
+        row.className = "rank-row";
+        row.style.setProperty("--p-color", p.colorHex);
+        row.innerHTML = `
+          <span style="display:flex;align-items:center;gap:6px;font-size:14px;">
+            <span>${medal}</span>
+            <span class="color-badge-dot" style="--p-color:${p.colorHex};"></span>
+            <span>${escapeHtml(p.name)}${p.isMe ? t.meTag : ""}<small style="opacity:0.75;">${stateTag}</small></span>
+          </span>
+          <span style="font-size:18px;color:${p.colorHex};">${p.score.toLocaleString()}</span>
+        `;
+        boardEl.appendChild(row);
+      });
 
       if (!roundOver) {
-        // 自己輸咗，但對手仲玩緊 -> 鎖死再戰掣，乖乖觀戰！
+        // 對手仲未輸 -> 顯示你指定嘅提示語並鎖死再戰掣
         document.getElementById("resultTitle").textContent = t.resTitleWait;
-        document.getElementById("resultSummary").textContent = t.soloFinishWait;
+        document.getElementById("resultSummary").textContent = t.waitPrompt;
         rematchBtn.disabled = true;
-        rematchBtn.textContent = t.rematchWaitLock;
+        rematchBtn.textContent = "⏳ " + t.waitPrompt;
       } else {
-        // 雙方都已經輸晒或者時間到 -> 解鎖再戰掣並公佈最終贏家！
         document.getElementById("resultTitle").textContent = t.resTitleDone;
         rematchBtn.disabled = false;
         rematchBtn.textContent = t.rematchBtn;
-        if (score > rivalData.score) document.getElementById("resultSummary").textContent = t.winTxt;
-        else if (score < rivalData.score) document.getElementById("resultSummary").textContent = t.loseTxt;
-        else document.getElementById("resultSummary").textContent = t.tieTxt;
+        const topPlayer = ranked[0];
+        if (topPlayer) {
+          document.getElementById("resultSummary").textContent =
+            topPlayer.isMe && ranked.length > 1 ? t.youWinTxt : t.champTxt(topPlayer.name);
+        }
       }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
     }
 
     function showFinalPkResult() {
@@ -2101,14 +2325,15 @@
         concludeMatchNow();
         return;
       }
-      renderResultModalNumbers();
+      refreshLivePkUI();
       openModal("resultModal");
     }
 
     function copyRoomInvite() {
+      const durTxt = T().durLabels[roomDuration];
       const invite = currentLang === "zh"
-        ? `【Block kok ! 即時對戰】🔥\n快啲開 Game 撳右上角「⚔️好友對戰」，輸入房號【${battleCode}】同我即時連線 PK 啦！`
-        : `[Block kok ! Live PK] 🔥\nTap "⚔️ Friend PK" at the top right and enter room code [${battleCode}] to battle me live!`;
+        ? `【Block kok ! 多人即時對戰】🔥\n快啲開 Game 撳右上角「⚔️好友對戰」，輸入房號【${battleCode}】（時限：${durTxt}）一齊入房混戰啦！`
+        : `[Block kok ! Multiplayer PK] 🔥\nTap "⚔️ Multiplayer PK" and enter room code [${battleCode}] (${durTxt}) to join our live match!`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(invite).then(() => showToast(T().toastInviteCopied));
       } else {
@@ -2137,7 +2362,8 @@
       matchActive = false;
       myFinished = false;
       roomSeed = null;
-      resetRivalData();
+      peersMap = {};
+      lockedColorMap = {};
 
       document.getElementById("pkSetupPane").style.display = "block";
       document.getElementById("pkLobbyPane").style.display = "none";
@@ -2310,7 +2536,7 @@
     function resetGame() {
       if (battleCode) {
         if (matchActive && !isPkRoundFinished()) {
-          showToast(T().toastNoResetPk);
+          showToast(T().waitPrompt);
           return;
         }
         triggerSharedMatchStart();
@@ -2348,18 +2574,18 @@
       const trayEl = document.getElementById("tray");
       trayEl.innerHTML = "";
 
-      // 如果喺對戰中自己已經塞爆，托盤位直接顯示「乖乖等對手完成」觀戰卡片
+      // 先輸觀戰狀態：直接顯示「對手仲未輸，稍等一陣。」
       if (battleCode && myFinished) {
         const box = document.createElement("div");
         box.className = "spectator-box";
         const txt = document.createElement("div");
         txt.className = "spectator-txt";
-        txt.textContent = isPkRoundFinished() ? T().resTitleDone : T().spectatorTrayTxt;
+        txt.textContent = isPkRoundFinished() ? T().resTitleDone : T().waitPrompt;
         const btn = document.createElement("button");
         btn.className = "lang-mini-btn";
         btn.textContent = T().spectatorOpenBtn;
         btn.onclick = () => {
-          renderResultModalNumbers();
+          refreshLivePkUI();
           openModal("resultModal");
         };
         box.appendChild(txt);
@@ -2378,7 +2604,7 @@
           const maxC = Math.max(...p.shape.map(s => s[1])) + 1;
           const maxSpan = Math.max(maxR, maxC);
           const fitPx = Math.floor((slotMaxW - 10) / maxSpan);
-          const cellPx = Math.max(20, Math.min(fitPx, 32));
+          const cellPx = Math.max(20, Math.min(fitPx, 31));
           slot.appendChild(createMiniElement(p, cellPx));
           bindSmoothDrag(slot, idx);
         }
