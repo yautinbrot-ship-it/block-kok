@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Block kok - 港式冰室方塊</title>
+  <title>Block kok - 寶石方塊</title>
   <style>
     :root {
       --bg-photo: url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80");
-      --overlay-top: rgba(34, 16, 10, 0.72);
-      --overlay-bot: rgba(15, 8, 6, 0.88);
-      --board-bg: rgba(17, 24, 39, 0.86);
+      --overlay-top: rgba(38, 18, 10, 0.72);
+      --overlay-bot: rgba(16, 8, 6, 0.88);
+      --board-bg: rgba(15, 20, 34, 0.88);
       --board-border: rgba(251, 191, 36, 0.45);
       --accent: #f59e0b;
       --text: #fffbeb;
@@ -22,7 +22,6 @@
       color: var(--text);
     }
 
-    /* 真實冰室／美食相片背景層（不阻擋任何操作） */
     #photoBackdrop {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background-image:
@@ -33,7 +32,6 @@
       transition: background-image 0.35s ease;
     }
 
-    /* 主遊戲介面容器 */
     .game-shell {
       position: relative; z-index: 2;
       width: 100%; max-width: 500px; height: 100dvh;
@@ -42,7 +40,6 @@
       display: flex; flex-direction: column; justify-content: space-between;
     }
 
-    /* 頂部列 */
     .top-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
@@ -68,15 +65,16 @@
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* 分數與主題銘牌 */
     .score-hero {
       text-align: center; position: relative; margin: 2px 0;
     }
     .score-num {
-      font-size: 46px; font-weight: 900; line-height: 1;
+      font-size: 48px; font-weight: 900; line-height: 1;
       letter-spacing: -1px;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      transition: transform 0.12s ease;
     }
+    .score-num.bump { transform: scale(1.16); color: #fde047; }
     .theme-badge {
       display: inline-block; margin-top: 4px;
       padding: 3px 12px; border-radius: 8px;
@@ -87,7 +85,6 @@
       box-shadow: 0 3px 10px rgba(0,0,0,0.4);
     }
 
-    /* 棋盤外框（撐大格局至 92vw） */
     .board-stage {
       width: 100%; display: flex; justify-content: center; align-items: center;
       flex: 1; min-height: 0;
@@ -103,11 +100,19 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.16);
       position: relative;
     }
+    .board-frame.shake {
+      animation: boardShake 0.24s ease;
+    }
+    @keyframes boardShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, -3px); }
+    }
     #boardCanvas {
       width: 100%; height: 100%; display: block; border-radius: 14px;
     }
 
-    /* 底部待選方塊托盤 */
     .tray-area {
       width: 100%;
       height: 118px;
@@ -130,12 +135,10 @@
       width: 100%; height: 100%; touch-action: none;
     }
 
-    /* 拖拉中的懸浮方塊畫布 */
     #dragCanvas {
       position: fixed; left: 0; top: 0; pointer-events: none; z-index: 999; display: none;
     }
 
-    /* 彈窗 */
     .modal-mask {
       position: fixed; inset: 0; z-index: 1000;
       background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px);
@@ -190,7 +193,7 @@
     </div>
 
     <div class="board-stage">
-      <div class="board-frame">
+      <div class="board-frame" id="boardFrame">
         <canvas id="boardCanvas"></canvas>
       </div>
     </div>
@@ -204,7 +207,6 @@
 
   <canvas id="dragCanvas"></canvas>
 
-  <!-- 設定與主題相片切換彈窗 -->
   <div id="settingsModal" class="modal-mask" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
       <div class="modal-title">🎨 選擇主題相片背景</div>
@@ -221,7 +223,6 @@
     </div>
   </div>
 
-  <!-- 好友對戰房號與加入彈窗 -->
   <div id="roomModal" class="modal-mask" onclick="if(event.target===this)closeRoomModal()">
     <div class="modal-card">
       <div class="modal-title">⚔️ 好友對戰房間</div>
@@ -236,7 +237,6 @@
     </div>
   </div>
 
-  <!-- 遊戲結束彈窗 -->
   <div id="overModal" class="modal-mask">
     <div class="modal-card" style="text-align:center;">
       <div class="modal-title">💥 棋盤已滿，無位可放！</div>
@@ -247,7 +247,6 @@
   </div>
 
 <script>
-  // ====== 1. 真實相片背景主題（不放假卡通 SVG 菠蘿油，保留真實氛圍） ======
   const PHOTO_THEMES = {
     cha: {
       name: "港式冰室",
@@ -294,15 +293,21 @@
     applyPhotoTheme(key);
   }
 
-  // ====== 2. 3D 寶石立體方塊繪製引擎 ======
-  const BLOCK_PALETTE = [
+  // ====== 高質感寶石調色板 ======
+  const GEM_PALETTE = [
     null,
-    { top: "#ff7b89", mid: "#f43f5e", bot: "#be123c", edge: "#881337" },
-    { top: "#fdba74", mid: "#f97316", bot: "#c2410c", edge: "#7c2d12" },
-    { top: "#fef08a", mid: "#facc15", bot: "#ca8a04", edge: "#854d0e" },
-    { top: "#6ee7b7", mid: "#10b981", bot: "#047857", edge: "#064e3b" },
-    { top: "#7dd3fc", mid: "#0ea5e9", bot: "#0369a1", edge: "#0c4a6e" },
-    { top: "#d8b4fe", mid: "#a855f7", bot: "#7e22ce", edge: "#581c87" }
+    // 1: 紅寶石 Ruby
+    { base: "#e11d48", light: "#fda4af", bright: "#ffe4e6", deep: "#881337", facet: "rgba(255,255,255,0.34)" },
+    // 2: 橙晶石 Topaz/Amber
+    { base: "#ea580c", light: "#fdba74", bright: "#ffedd5", deep: "#7c2d12", facet: "rgba(255,255,255,0.34)" },
+    // 3: 黃鑽石 Citrine
+    { base: "#eab308", light: "#fef08a", bright: "#fefce8", deep: "#713f12", facet: "rgba(255,255,255,0.38)" },
+    // 4: 祖母綠 Emerald
+    { base: "#059669", light: "#6ee7b7", bright: "#d1fae5", deep: "#064e3b", facet: "rgba(255,255,255,0.34)" },
+    // 5: 藍寶石 Sapphire
+    { base: "#0284c7", light: "#7dd3fc", bright: "#e0f2fe", deep: "#0c4a6e", facet: "rgba(255,255,255,0.36)" },
+    // 6: 紫晶石 Amethyst
+    { base: "#9333ea", light: "#d8b4fe", bright: "#f3e8ff", deep: "#581c87", facet: "rgba(255,255,255,0.36)" }
   ];
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -319,52 +324,184 @@
     ctx.closePath();
   }
 
+  // ====== 寶石立體渲染：切面火彩＋鑽石中心＋高光折射 ======
   function drawGemBlock(ctx, x, y, size, colorId, alpha = 1) {
-    const pal = BLOCK_PALETTE[colorId] || BLOCK_PALETTE[1];
-    const pad = Math.max(1.5, size * 0.045);
+    const gem = GEM_PALETTE[colorId] || GEM_PALETTE[1];
+    const pad = Math.max(1.5, size * 0.04);
     const bx = x + pad;
     const by = y + pad;
     const bw = size - pad * 2;
     const bh = size - pad * 2;
-    const rad = Math.max(5, bw * 0.2);
+    const rad = Math.max(5, bw * 0.18);
 
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    roundRectPath(ctx, bx, by + 2, bw, bh, rad);
-    ctx.fillStyle = pal.edge;
+    // 1. 立體底部厚邊
+    roundRectPath(ctx, bx, by + 2.5, bw, bh, rad);
+    ctx.fillStyle = gem.deep;
     ctx.fill();
 
-    const grad = ctx.createLinearGradient(bx, by, bx, by + bh);
-    grad.addColorStop(0, pal.top);
-    grad.addColorStop(0.45, pal.mid);
-    grad.addColorStop(1, pal.bot);
+    // 2. 寶石本體漸變
+    const bodyGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    bodyGrad.addColorStop(0, gem.light);
+    bodyGrad.addColorStop(0.35, gem.base);
+    bodyGrad.addColorStop(1, gem.deep);
     roundRectPath(ctx, bx, by, bw, bh - 1.5, rad);
-    ctx.fillStyle = grad;
+    ctx.fillStyle = bodyGrad;
     ctx.fill();
 
-    const inset = bw * 0.16;
-    roundRectPath(ctx, bx + inset, by + inset, bw - inset * 2, bh - inset * 2 - 1, Math.max(3, rad * 0.6));
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-    ctx.lineWidth = 1.2;
+    // 3. 寶石斜切面線條（模擬切割面）
+    const cx = bx + bw / 2;
+    const cy = by + (bh - 1.5) / 2;
+    const inner = bw * 0.24;
+
+    ctx.strokeStyle = gem.facet;
+    ctx.lineWidth = Math.max(1, bw * 0.032);
+    ctx.beginPath();
+    ctx.moveTo(bx + rad * 0.6, by + rad * 0.6);
+    ctx.lineTo(cx - inner, cy - inner);
+    ctx.moveTo(bx + bw - rad * 0.6, by + rad * 0.6);
+    ctx.lineTo(cx + inner, cy - inner);
+    ctx.moveTo(bx + rad * 0.6, by + bh - 1.5 - rad * 0.6);
+    ctx.lineTo(cx - inner, cy + inner);
+    ctx.moveTo(bx + bw - rad * 0.6, by + bh - 1.5 - rad * 0.6);
+    ctx.lineTo(cx + inner, cy + inner);
     ctx.stroke();
 
-    const glossGrad = ctx.createLinearGradient(bx, by, bx, by + bh * 0.45);
-    glossGrad.addColorStop(0, "rgba(255, 255, 255, 0.58)");
-    glossGrad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
-    roundRectPath(ctx, bx + 2, by + 1.5, bw - 4, bh * 0.42, rad * 0.75);
-    ctx.fillStyle = glossGrad;
-    ctx.fill();
-
-    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    // 4. 中心鑽石菱形反光面
     ctx.beginPath();
-    ctx.arc(bx + bw * 0.24, by + bh * 0.24, Math.max(1.5, bw * 0.055), 0, Math.PI * 2);
+    ctx.moveTo(cx, cy - inner * 1.15);
+    ctx.lineTo(cx + inner * 1.15, cy);
+    ctx.lineTo(cx, cy + inner * 1.15);
+    ctx.lineTo(cx - inner * 1.15, cy);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
     ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 5. 頂部亮白反光斜帶
+    ctx.save();
+    roundRectPath(ctx, bx + 1.5, by + 1.5, bw - 3, bh - 4.5, Math.max(4, rad - 1));
+    ctx.clip();
+    ctx.fillStyle = gem.bright;
+    ctx.globalAlpha = alpha * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(bx - bw * 0.2, by + bh * 0.35);
+    ctx.lineTo(bx + bw * 0.65, by - bh * 0.15);
+    ctx.lineTo(bx + bw * 0.85, by - bh * 0.05);
+    ctx.lineTo(bx, by + bh * 0.48);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 6. 外框晶體邊線
+    roundRectPath(ctx, bx + 0.6, by + 0.6, bw - 1.2, bh - 2.7, rad);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
 
     ctx.restore();
   }
 
-  // ====== 3. 8×8 棋盤與方塊邏輯 ======
+  // ====== 消除特效粒子與浮動加分文字 ======
+  let particles = [];
+  let floatingTexts = [];
+  let flashCells = []; // [{ r, c, color, life }]
+  let comboCount = 0;
+  let animRaf = null;
+
+  function spawnClearEffects(clearedCoords, totalBonus, rowsCount, colsCount) {
+    const rect = boardCanvas.getBoundingClientRect();
+    const cell = rect.width / GRID;
+
+    clearedCoords.forEach(({ r, c, color }) => {
+      flashCells.push({ r, c, color, life: 1 });
+      const gem = GEM_PALETTE[color] || GEM_PALETTE[1];
+      const cx = c * cell + cell / 2;
+      const cy = r * cell + cell / 2;
+      for (let k = 0; k < 7; k++) {
+        const angle = (Math.PI * 2 * k) / 7 + (Math.random() - 0.5) * 0.5;
+        const speed = 2.2 + Math.random() * 4.2;
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 5,
+          color: k % 2 === 0 ? gem.light : gem.bright,
+          life: 1,
+          decay: 0.028 + Math.random() * 0.02
+        });
+      }
+    });
+
+    const lines = rowsCount + colsCount;
+    const label = lines > 1 ? `+${totalBonus}  🔥${lines}連消!` : `+${totalBonus}`;
+    floatingTexts.push({
+      text: label,
+      x: rect.width / 2,
+      y: rect.height * 0.48,
+      vy: -1.4,
+      life: 1
+    });
+
+    const frame = document.getElementById("boardFrame");
+    frame.classList.remove("shake");
+    void frame.offsetWidth;
+    frame.classList.add("shake");
+
+    startEffectLoop();
+  }
+
+  function startEffectLoop() {
+    if (animRaf) return;
+    const step = () => {
+      let alive = false;
+
+      particles.forEach(p => {
+        if (p.life > 0) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.18;
+          p.life -= p.decay;
+          if (p.life > 0) alive = true;
+        }
+      });
+      particles = particles.filter(p => p.life > 0);
+
+      floatingTexts.forEach(ft => {
+        if (ft.life > 0) {
+          ft.y += ft.vy;
+          ft.life -= 0.022;
+          if (ft.life > 0) alive = true;
+        }
+      });
+      floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+      flashCells.forEach(fc => {
+        if (fc.life > 0) {
+          fc.life -= 0.08;
+          if (fc.life > 0) alive = true;
+        }
+      });
+      flashCells = flashCells.filter(fc => fc.life > 0);
+
+      renderAll();
+
+      if (alive) {
+        animRaf = requestAnimationFrame(step);
+      } else {
+        animRaf = null;
+        renderAll();
+      }
+    };
+    animRaf = requestAnimationFrame(step);
+  }
+
+  // ====== 8×8 棋盤與方塊邏輯 ======
   const GRID = 8;
   let board = Array.from({ length: GRID }, () => Array(GRID).fill(0));
   let score = 0;
@@ -443,6 +580,14 @@
     return false;
   }
 
+  function bumpScoreAnim() {
+    const el = document.getElementById("scoreText");
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 140);
+  }
+
   function placePieceAndClear(piece, r0, c0) {
     let placedCells = 0;
     for (let r = 0; r < piece.shape.length; r++) {
@@ -465,19 +610,47 @@
       if (ok) fullCols.push(c);
     }
 
-    fullRows.forEach(r => board[r].fill(0));
+    const clearedSet = new Map();
+    const clearedCoords = [];
+    fullRows.forEach(r => {
+      for (let c = 0; c < GRID; c++) {
+        const k = `${r},${c}`;
+        if (!clearedSet.has(k) && board[r][c] !== 0) {
+          clearedSet.set(k, true);
+          clearedCoords.push({ r, c, color: board[r][c] });
+        }
+        board[r][c] = 0;
+      }
+    });
     fullCols.forEach(c => {
-      for (let r = 0; r < GRID; r++) board[r][c] = 0;
+      for (let r = 0; r < GRID; r++) {
+        const k = `${r},${c}`;
+        if (!clearedSet.has(k) && board[r][c] !== 0) {
+          clearedSet.set(k, true);
+          clearedCoords.push({ r, c, color: board[r][c] });
+        }
+        board[r][c] = 0;
+      }
     });
 
     const lines = fullRows.length + fullCols.length;
-    const bonus = lines > 0 ? lines * lines * 120 : 0;
-    score += placedCells * 10 + bonus;
+    let lineBonus = 0;
+    if (lines > 0) {
+      comboCount++;
+      const baseLinePts = lines === 1 ? 300 : (lines === 2 ? 800 : lines * 600);
+      lineBonus = baseLinePts + Math.max(0, comboCount - 1) * 150;
+      spawnClearEffects(clearedCoords, lineBonus, fullRows.length, fullCols.length);
+    } else {
+      comboCount = 0;
+    }
+
+    score += placedCells * 25 + lineBonus;
     if (score > bestScore) {
       bestScore = score;
       localStorage.setItem("blockkok_best", String(bestScore));
     }
     updateScoreUI();
+    bumpScoreAnim();
   }
 
   function updateScoreUI() {
@@ -505,6 +678,17 @@
       }
     }
 
+    // 消除瞬間白光閃格
+    flashCells.forEach(fc => {
+      boardCtx.save();
+      boardCtx.globalAlpha = Math.max(0, fc.life * 0.85);
+      roundRectPath(boardCtx, fc.c * cell + 1, fc.r * cell + 1, cell - 2, cell - 2, 7);
+      boardCtx.fillStyle = "#ffffff";
+      boardCtx.fill();
+      boardCtx.restore();
+    });
+
+    // 拖拉半透明落點預覽
     if (draggingIdx !== -1 && hoverGridPos && trayPieces[draggingIdx]) {
       const p = trayPieces[draggingIdx];
       if (canPlace(p.shape, hoverGridPos.r, hoverGridPos.c)) {
@@ -517,13 +701,42 @@
                 (hoverGridPos.r + r) * cell,
                 cell,
                 p.color,
-                0.42
+                0.45
               );
             }
           }
         }
       }
     }
+
+    // 寶石碎裂粒子
+    particles.forEach(p => {
+      boardCtx.save();
+      boardCtx.globalAlpha = Math.max(0, p.life);
+      boardCtx.fillStyle = p.color;
+      boardCtx.beginPath();
+      boardCtx.moveTo(p.x, p.y - p.size);
+      boardCtx.lineTo(p.x + p.size * 0.85, p.y);
+      boardCtx.lineTo(p.x, p.y + p.size);
+      boardCtx.lineTo(p.x - p.size * 0.85, p.y);
+      boardCtx.closePath();
+      boardCtx.fill();
+      boardCtx.restore();
+    });
+
+    // 浮動加分字樣
+    floatingTexts.forEach(ft => {
+      boardCtx.save();
+      boardCtx.globalAlpha = Math.max(0, ft.life);
+      boardCtx.font = "900 22px -apple-system, 'PingFang HK', sans-serif";
+      boardCtx.textAlign = "center";
+      boardCtx.lineWidth = 5;
+      boardCtx.strokeStyle = "rgba(15, 23, 42, 0.92)";
+      boardCtx.strokeText(ft.text, ft.x, ft.y);
+      boardCtx.fillStyle = "#fde047";
+      boardCtx.fillText(ft.text, ft.x, ft.y);
+      boardCtx.restore();
+    });
   }
 
   function renderTray() {
@@ -666,6 +879,10 @@
     document.getElementById("overModal").classList.remove("open");
     board = Array.from({ length: GRID }, () => Array(GRID).fill(0));
     score = 0;
+    comboCount = 0;
+    particles = [];
+    floatingTexts = [];
+    flashCells = [];
     trayPieces = [randomPiece(), randomPiece(), randomPiece()];
     updateScoreUI();
     renderAll();
