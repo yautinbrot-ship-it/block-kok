@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Block kok - 豪華立體方塊</title>
+  <title>Block kok - 港式冰室方塊</title>
   <style>
     :root {
-      --bg-top: #2c140e;
-      --bg-bot: #160907;
-      --board-bg: rgba(18, 24, 38, 0.88);
-      --board-border: rgba(251, 191, 36, 0.38);
-      --cell-bg: rgba(255, 255, 255, 0.045);
+      --bg-photo: url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80");
+      --overlay-top: rgba(34, 16, 10, 0.72);
+      --overlay-bot: rgba(15, 8, 6, 0.88);
+      --board-bg: rgba(17, 24, 39, 0.86);
+      --board-border: rgba(251, 191, 36, 0.45);
       --accent: #f59e0b;
       --text: #fffbeb;
     }
@@ -18,19 +18,22 @@
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      background-color: #160907;
       color: var(--text);
     }
 
-    /* 背景插畫層（固定於底層，完全不阻擋棋盤與手指拖拉） */
-    #sceneBackdrop {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-    }
-    #sceneBackdrop svg {
-      width: 100%; height: 100%; display: block;
+    /* 真實冰室／美食相片背景層（不阻擋任何操作） */
+    #photoBackdrop {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(180deg, var(--overlay-top) 0%, var(--overlay-bot) 100%),
+        var(--bg-photo);
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.35s ease;
     }
 
-    /* 主遊戲介面容器（最大化棋盤格局） */
+    /* 主遊戲介面容器 */
     .game-shell {
       position: relative; z-index: 2;
       width: 100%; max-width: 500px; height: 100dvh;
@@ -44,8 +47,8 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .best-pill {
-      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.38);
       border-radius: 999px; padding: 6px 13px;
       font-size: 14px; font-weight: 800; color: #fde68a;
       display: flex; align-items: center; gap: 6px;
@@ -59,7 +62,7 @@
     }
     .gear-btn {
       width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: #e2e8f0; font-size: 17px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
@@ -72,16 +75,16 @@
     .score-num {
       font-size: 46px; font-weight: 900; line-height: 1;
       letter-spacing: -1px;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
     }
     .theme-badge {
       display: inline-block; margin-top: 4px;
       padding: 3px 12px; border-radius: 8px;
-      background: rgba(120, 53, 15, 0.85);
+      background: rgba(120, 53, 15, 0.88);
       border: 1.5px solid #fbbf24;
       color: #fde68a; font-size: 12px; font-weight: 900;
       letter-spacing: 1px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
     }
 
     /* 棋盤外框（撐大格局至 92vw） */
@@ -97,26 +100,26 @@
       border-radius: 22px;
       padding: 8px;
       border: 2px solid var(--board-border);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.15);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.16);
       position: relative;
     }
     #boardCanvas {
       width: 100%; height: 100%; display: block; border-radius: 14px;
     }
 
-    /* 底部待選方塊托盤（寬敞不擠迫） */
+    /* 底部待選方塊托盤 */
     .tray-area {
       width: 100%;
       height: 118px;
-      background: rgba(15, 23, 42, 0.58);
+      background: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
       border-radius: 22px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
       padding: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .tray-slot {
       width: 100%; height: 100%;
@@ -132,32 +135,37 @@
       position: fixed; left: 0; top: 0; pointer-events: none; z-index: 999; display: none;
     }
 
-    /* 設定與主題切換彈窗 */
+    /* 彈窗 */
     .modal-mask {
       position: fixed; inset: 0; z-index: 1000;
-      background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px);
       display: none; align-items: center; justify-content: center; padding: 18px;
     }
     .modal-mask.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 380px;
+      width: 100%; max-width: 390px;
       background: #1e293b; color: #f8fafc;
       border: 1.5px solid rgba(251, 191, 36, 0.35);
       border-radius: 24px; padding: 18px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
     }
     .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 12px; text-align: center; }
-    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .theme-opt {
       border: 1.5px solid #334155; background: #0f172a; color: #f8fafc;
       border-radius: 14px; padding: 10px 8px; font-size: 13px; font-weight: 800;
       cursor: pointer; text-align: center;
     }
-    .theme-opt.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .theme-opt.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    .room-input {
+      width: 100%; border: 1.5px solid #475569; background: #0f172a; color: #fff;
+      border-radius: 12px; padding: 9px 12px; font-size: 15px; font-weight: 800;
+      text-align: center; letter-spacing: 3px; outline: none; margin-bottom: 10px;
+    }
     .modal-actions { display: flex; gap: 8px; }
     .m-btn {
       flex: 1; border: none; border-radius: 12px; padding: 11px;
-      font-size: 14px; font-weight: 900; cursor: pointer;
+      font-size: 13.5px; font-weight: 900; cursor: pointer;
     }
     .m-btn.primary { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
     .m-btn.sec { background: #334155; color: #e2e8f0; }
@@ -165,8 +173,7 @@
 </head>
 <body>
 
-  <!-- 背景插畫畫布（依主題切換：港式冰室／冬日落雪／春夏秋冬） -->
-  <div id="sceneBackdrop"></div>
+  <div id="photoBackdrop"></div>
 
   <div class="game-shell">
     <div class="top-bar">
@@ -197,15 +204,15 @@
 
   <canvas id="dragCanvas"></canvas>
 
-  <!-- 設定與主題切換彈窗 -->
+  <!-- 設定與主題相片切換彈窗 -->
   <div id="settingsModal" class="modal-mask" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
-      <div class="modal-title">🎨 選擇精緻主題插畫</div>
+      <div class="modal-title">🎨 選擇主題相片背景</div>
       <div class="theme-grid">
         <div class="theme-opt active" data-theme="cha" onclick="selectTheme('cha', this)">🥐 港式冰室</div>
-        <div class="theme-opt" data-theme="snow" onclick="selectTheme('snow', this)">⛄ 冬日落雪</div>
-        <div class="theme-opt" data-theme="spring" onclick="selectTheme('spring', this)">🌸 春夏花見</div>
-        <div class="theme-opt" data-theme="autumn" onclick="selectTheme('autumn', this)">🍁 金秋楓葉</div>
+        <div class="theme-opt" data-theme="snow" onclick="selectTheme('snow', this)">⛄ 冬日雪景</div>
+        <div class="theme-opt" data-theme="spring" onclick="selectTheme('spring', this)">🌸 春夏花海</div>
+        <div class="theme-opt" data-theme="autumn" onclick="selectTheme('autumn', this)">🍁 金秋紅葉</div>
       </div>
       <div class="modal-actions">
         <button class="m-btn sec" onclick="restartGame();closeSettings()">🔄 重新開始</button>
@@ -214,15 +221,17 @@
     </div>
   </div>
 
-  <!-- 好友對戰房號彈窗 -->
+  <!-- 好友對戰房號與加入彈窗 -->
   <div id="roomModal" class="modal-mask" onclick="if(event.target===this)closeRoomModal()">
     <div class="modal-card">
-      <div class="modal-title">⚔️ 好友對戰房間代碼</div>
-      <div style="text-align:center;font-size:28px;font-weight:900;letter-spacing:4px;color:#fbbf24;margin:10px 0;" id="roomCodeDisplay">8842</div>
-      <div style="font-size:12.5px;color:#94a3b8;text-align:center;margin-bottom:14px;">將此房號傳送給好友，同步挑戰最高分！</div>
+      <div class="modal-title">⚔️ 好友對戰房間</div>
+      <div style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:4px;">你嘅房間代碼</div>
+      <div style="text-align:center;font-size:28px;font-weight:900;letter-spacing:4px;color:#fbbf24;margin-bottom:10px;" id="roomCodeDisplay">2005</div>
+      <input id="joinRoomInput" class="room-input" type="text" maxlength="6" placeholder="輸入好友房號加入" />
+      <div id="roomJoinStatus" style="text-align:center;font-size:12px;color:#38bdf8;min-height:18px;margin-bottom:10px;"></div>
       <div class="modal-actions">
         <button class="m-btn sec" onclick="genRoomCode()">🎲 換新房號</button>
-        <button class="m-btn primary" onclick="closeRoomModal()">關閉</button>
+        <button class="m-btn primary" onclick="joinFriendRoom()">加入房號</button>
       </div>
     </div>
   </div>
@@ -238,183 +247,62 @@
   </div>
 
 <script>
-  // ====== 1. 精緻主題背景插畫（不遮擋棋盤，營造全屏氛圍） ======
-  const THEMES = {
+  // ====== 1. 真實相片背景主題（不放假卡通 SVG 菠蘿油，保留真實氛圍） ======
+  const PHOTO_THEMES = {
     cha: {
       name: "港式冰室",
-      bgTop: "#3b1710",
-      bgBot: "#180907",
-      boardBg: "rgba(20, 24, 36, 0.88)",
-      boardBorder: "rgba(251, 191, 36, 0.45)",
-      svg: `
-        <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <radialGradient id="lampGlow" cx="50%" cy="15%" r="55%">
-              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.32"/>
-              <stop offset="60%" stop-color="#b45309" stop-opacity="0.08"/>
-              <stop offset="100%" stop-color="#180907" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="bunCrust" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#f59e0b"/>
-              <stop offset="55%" stop-color="#d97706"/>
-              <stop offset="100%" stop-color="#92400e"/>
-            </linearGradient>
-            <linearGradient id="butterGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="50%" stop-color="#facc15"/>
-              <stop offset="100%" stop-color="#eab308"/>
-            </linearGradient>
-            <linearGradient id="cupGrad" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#e2e8f0"/>
-              <stop offset="45%" stop-color="#ffffff"/>
-              <stop offset="100%" stop-color="#cbd5e1"/>
-            </linearGradient>
-          </defs>
-          <!-- 暖光吊燈光暈 -->
-          <rect width="400" height="800" fill="url(#lampGlow)"/>
-          <!-- 冰室馬賽克瓷磚暗紋 -->
-          <g opacity="0.07" stroke="#fde68a" stroke-width="1">
-            <path d="M0 140 H400 M0 180 H400 M0 620 H400 M0 660 H400 M0 700 H400"/>
-            <path d="M50 0 V800 M100 0 V800 M150 0 V800 M200 0 V800 M250 0 V800 M300 0 V800 M350 0 V800"/>
-          </g>
-          <!-- 左下角精緻菠蘿油插畫（半透融入底景） -->
-          <g transform="translate(22, 610) scale(0.92)" opacity="0.52">
-            <ellipse cx="78" cy="76" rx="74" ry="15" fill="#94a3b8"/>
-            <ellipse cx="78" cy="73" rx="68" ry="11" fill="#f8fafc"/>
-            <!-- 下層麵包底 -->
-            <path d="M18 55 Q78 72 138 55 L132 65 Q78 78 24 65 Z" fill="#b45309"/>
-            <!-- 厚切冰牛油 -->
-            <polygon points="22,50 134,48 128,58 26,60" fill="url(#butterGrad)"/>
-            <!-- 酥脆菠蘿皮頂蓋 -->
-            <path d="M16 50 C16 14, 140 14, 140 50 Z" fill="url(#bunCrust)"/>
-            <!-- 菠蘿皮格仔脆紋與高光 -->
-            <path d="M40 24 L65 48 M68 20 L96 48 M98 22 L120 47 M114 24 L86 48 M84 20 L54 48 M54 23 L32 47" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
-          </g>
-          <!-- 右下角精緻黑白淡奶熱奶茶 -->
-          <g transform="translate(256, 595) scale(0.92)" opacity="0.52">
-            <!-- 袅袅熱氣 -->
-            <path d="M45 12 Q38 2 46 -8 M65 10 Q58 0 66 -10 M85 12 Q78 2 86 -8" fill="none" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
-            <ellipse cx="64" cy="92" rx="56" ry="12" fill="#94a3b8"/>
-            <ellipse cx="64" cy="89" rx="50" ry="9" fill="#f8fafc"/>
-            <!-- 杯耳 -->
-            <path d="M100 32 C124 32, 124 68, 96 68" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round"/>
-            <!-- 杯身 -->
-            <path d="M26 24 L102 24 L94 84 Q64 92 34 84 Z" fill="url(#cupGrad)"/>
-            <!-- 經典紅雙線 -->
-            <path d="M27 38 Q64 43 101 38" fill="none" stroke="#dc2626" stroke-width="3.5"/>
-            <path d="M31 68 Q64 73 97 68" fill="none" stroke="#dc2626" stroke-width="2.5"/>
-            <!-- 絲滑奶茶面 -->
-            <ellipse cx="64" cy="24" rx="38" ry="7" fill="#78350f"/>
-          </g>
-        </svg>
-      `
+      img: "url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80')",
+      top: "rgba(38, 18, 10, 0.72)",
+      bot: "rgba(16, 8, 6, 0.88)",
+      border: "rgba(251, 191, 36, 0.45)"
     },
     snow: {
-      name: "冬日落雪",
-      bgTop: "#0f294a",
-      bgBot: "#081226",
-      boardBg: "rgba(15, 23, 42, 0.86)",
-      boardBorder: "rgba(125, 211, 252, 0.45)",
-      svg: `
-        <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <radialGradient id="aurora" cx="50%" cy="18%" r="60%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
-              <stop offset="100%" stop-color="#081226" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="400" height="800" fill="url(#aurora)"/>
-          <!-- 遠方雪丘 -->
-          <path d="M0 640 Q120 590 240 635 T400 615 V800 H0 Z" fill="#1e3a5f" opacity="0.55"/>
-          <path d="M0 675 Q160 635 300 670 T400 660 V800 H0 Z" fill="#e0f2fe" opacity="0.22"/>
-          <!-- 右下角立體雪人插畫 -->
-          <g transform="translate(268, 585) scale(0.9)" opacity="0.62">
-            <circle cx="58" cy="78" r="34" fill="#f8fafc"/>
-            <circle cx="58" cy="36" r="24" fill="#ffffff"/>
-            <!-- 紅圍巾 -->
-            <path d="M38 54 Q58 62 78 54" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
-            <path d="M70 56 L76 80" fill="none" stroke="#ef4444" stroke-width="7" stroke-linecap="round"/>
-            <!-- 紅冷帽 -->
-            <path d="M38 22 Q58 2 78 22 Z" fill="#ef4444"/>
-            <circle cx="58" cy="6" r="5" fill="#ffffff"/>
-            <!-- 眼與紅蘿蔔鼻 -->
-            <circle cx="50" cy="33" r="2.8" fill="#0f172a"/>
-            <circle cx="66" cy="33" r="2.8" fill="#0f172a"/>
-            <polygon points="58,36 74,40 58,42" fill="#f97316"/>
-          </g>
-          <!-- 飄落雪花光點 -->
-          <g fill="#ffffff" opacity="0.45">
-            <circle cx="48" cy="110" r="3"/><circle cx="340" cy="145" r="2.5"/><circle cx="85" cy="560" r="3.5"/>
-            <circle cx="190" cy="95" r="2"/><circle cx="315" cy="530" r="3"/><circle cx="145" cy="635" r="2.5"/>
-          </g>
-        </svg>
-      `
+      name: "冬日雪景",
+      img: "url('https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=1000&q=80')",
+      top: "rgba(12, 34, 62, 0.72)",
+      bot: "rgba(7, 16, 32, 0.88)",
+      border: "rgba(125, 211, 252, 0.45)"
     },
     spring: {
-      name: "春夏花見",
-      bgTop: "#3b1734",
-      bgBot: "#190c1c",
-      boardBg: "rgba(24, 18, 36, 0.86)",
-      boardBorder: "rgba(244, 114, 182, 0.45)",
-      svg: `
-        <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <circle cx="330" cy="120" r="140" fill="#ec4899" opacity="0.16"/>
-          <circle cx="70" cy="660" r="160" fill="#f472b6" opacity="0.14"/>
-          <g fill="#fbcfe8" opacity="0.35">
-            <circle cx="60" cy="130" r="5"/><circle cx="340" cy="620" r="6"/><circle cx="110" cy="640" r="4"/>
-          </g>
-        </svg>
-      `
+      name: "春夏花海",
+      img: "url('https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1000&q=80')",
+      top: "rgba(56, 20, 48, 0.72)",
+      bot: "rgba(22, 10, 24, 0.88)",
+      border: "rgba(244, 114, 182, 0.45)"
     },
     autumn: {
-      name: "金秋楓葉",
-      bgTop: "#3c1d0d",
-      bgBot: "#1a0c06",
-      boardBg: "rgba(28, 20, 18, 0.86)",
-      boardBorder: "rgba(251, 146, 60, 0.45)",
-      svg: `
-        <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice">
-          <circle cx="80" cy="130" r="150" fill="#ea580c" opacity="0.18"/>
-          <circle cx="330" cy="650" r="160" fill="#d97706" opacity="0.16"/>
-        </svg>
-      `
+      name: "金秋紅葉",
+      img: "url('https://images.unsplash.com/photo-1507783548210-a057537e6876?auto=format&fit=crop&w=1000&q=80')",
+      top: "rgba(58, 26, 12, 0.72)",
+      bot: "rgba(22, 10, 5, 0.88)",
+      border: "rgba(251, 146, 60, 0.45)"
     }
   };
 
-  let currentTheme = "cha";
-
-  function applyThemeVisuals(key) {
-    currentTheme = key;
-    const t = THEMES[key] || THEMES.cha;
-    document.documentElement.style.setProperty("--bg-top", t.bgTop);
-    document.documentElement.style.setProperty("--bg-bot", t.bgBot);
-    document.documentElement.style.setProperty("--board-bg", t.boardBg);
-    document.documentElement.style.setProperty("--board-border", t.boardBorder);
+  function applyPhotoTheme(key) {
+    const t = PHOTO_THEMES[key] || PHOTO_THEMES.cha;
+    document.documentElement.style.setProperty("--bg-photo", t.img);
+    document.documentElement.style.setProperty("--overlay-top", t.top);
+    document.documentElement.style.setProperty("--overlay-bot", t.bot);
+    document.documentElement.style.setProperty("--board-border", t.border);
     document.getElementById("themeBadgeText").textContent = t.name;
-    document.getElementById("sceneBackdrop").innerHTML = t.svg;
   }
 
   function selectTheme(key, el) {
     document.querySelectorAll(".theme-opt").forEach(x => x.classList.remove("active"));
     el.classList.add("active");
-    applyThemeVisuals(key);
+    applyPhotoTheme(key);
   }
 
-  // ====== 2. 3D 寶石立體方塊繪製引擎（解決色塊扁平單調問題） ======
+  // ====== 2. 3D 寶石立體方塊繪製引擎 ======
   const BLOCK_PALETTE = [
     null,
-    // 1: 紅寶石
-    { top: "#ff7b89", mid: "#f43f5e", bot: "#be123c", edge: "#881337", glow: "rgba(244,63,94,0.35)" },
-    // 2: 琥珀橙
-    { top: "#fdba74", mid: "#f97316", bot: "#c2410c", edge: "#7c2d12", glow: "rgba(249,115,22,0.35)" },
-    // 3: 黃金黃
-    { top: "#fef08a", mid: "#facc15", bot: "#ca8a04", edge: "#854d0e", glow: "rgba(250,204,21,0.35)" },
-    // 4: 翡翠綠
-    { top: "#6ee7b7", mid: "#10b981", bot: "#047857", edge: "#064e3b", glow: "rgba(16,185,129,0.35)" },
-    // 5: 藍寶石
-    { top: "#7dd3fc", mid: "#0ea5e9", bot: "#0369a1", edge: "#0c4a6e", glow: "rgba(14,165,233,0.35)" },
-    // 6: 紫水晶
-    { top: "#d8b4fe", mid: "#a855f7", bot: "#7e22ce", edge: "#581c87", glow: "rgba(168,85,247,0.35)" }
+    { top: "#ff7b89", mid: "#f43f5e", bot: "#be123c", edge: "#881337" },
+    { top: "#fdba74", mid: "#f97316", bot: "#c2410c", edge: "#7c2d12" },
+    { top: "#fef08a", mid: "#facc15", bot: "#ca8a04", edge: "#854d0e" },
+    { top: "#6ee7b7", mid: "#10b981", bot: "#047857", edge: "#064e3b" },
+    { top: "#7dd3fc", mid: "#0ea5e9", bot: "#0369a1", edge: "#0c4a6e" },
+    { top: "#d8b4fe", mid: "#a855f7", bot: "#7e22ce", edge: "#581c87" }
   ];
 
   function roundRectPath(ctx, x, y, w, h, r) {
@@ -443,12 +331,10 @@
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 1. 底部立體厚邊陰影
     roundRectPath(ctx, bx, by + 2, bw, bh, rad);
     ctx.fillStyle = pal.edge;
     ctx.fill();
 
-    // 2. 主體漸變寶石面
     const grad = ctx.createLinearGradient(bx, by, bx, by + bh);
     grad.addColorStop(0, pal.top);
     grad.addColorStop(0.45, pal.mid);
@@ -457,14 +343,12 @@
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // 3. 內部晶體斜切面（Bevel 質感）
     const inset = bw * 0.16;
     roundRectPath(ctx, bx + inset, by + inset, bw - inset * 2, bh - inset * 2 - 1, Math.max(3, rad * 0.6));
     ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // 4. 頂部玻璃高光反光條
     const glossGrad = ctx.createLinearGradient(bx, by, bx, by + bh * 0.45);
     glossGrad.addColorStop(0, "rgba(255, 255, 255, 0.58)");
     glossGrad.addColorStop(1, "rgba(255, 255, 255, 0.0)");
@@ -472,7 +356,6 @@
     ctx.fillStyle = glossGrad;
     ctx.fill();
 
-    // 5. 左上角小星光點
     ctx.fillStyle = "rgba(255,255,255,0.75)";
     ctx.beginPath();
     ctx.arc(bx + bw * 0.24, by + bh * 0.24, Math.max(1.5, bw * 0.055), 0, Math.PI * 2);
@@ -481,38 +364,24 @@
     ctx.restore();
   }
 
-  // ====== 3. 8×8 棋盤與方塊形狀邏輯 ======
+  // ====== 3. 8×8 棋盤與方塊邏輯 ======
   const GRID = 8;
   let board = Array.from({ length: GRID }, () => Array(GRID).fill(0));
   let score = 0;
   let bestScore = Number(localStorage.getItem("blockkok_best") || 0);
 
   const SHAPES = [
-    [[1]],
-    [[1, 1]],
-    [[1], [1]],
-    [[1, 1, 1]],
-    [[1], [1], [1]],
-    [[1, 1, 1, 1]],
-    [[1], [1], [1], [1]],
-    [[1, 1], [1, 1]],
-    [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
-    [[1, 0], [1, 1]],
-    [[0, 1], [1, 1]],
-    [[1, 1], [1, 0]],
-    [[1, 1], [0, 1]],
-    [[1, 1, 1], [0, 1, 0]],
-    [[0, 1, 0], [1, 1, 1]],
-    [[1, 1, 0], [0, 1, 1]],
-    [[0, 1, 1], [1, 1, 0]],
-    [[1, 0, 0], [1, 1, 1]],
-    [[0, 0, 1], [1, 1, 1]]
+    [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]],
+    [[1, 1, 1, 1]], [[1], [1], [1], [1]], [[1, 1], [1, 1]],
+    [[1, 1, 1], [1, 1, 1], [1, 1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]],
+    [[1, 1], [1, 0]], [[1, 1], [0, 1]], [[1, 1, 1], [0, 1, 0]],
+    [[0, 1, 0], [1, 1, 1]], [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]],
+    [[1, 0, 0], [1, 1, 1]], [[0, 0, 1], [1, 1, 1]]
   ];
 
   let trayPieces = [null, null, null];
   let draggingIdx = -1;
-  let dragOffset = { x: 0, y: 0 };
-  let hoverGridPos = null; // { r, c }
+  let hoverGridPos = null;
 
   const boardCanvas = document.getElementById("boardCanvas");
   const boardCtx = boardCanvas.getContext("2d");
@@ -537,9 +406,10 @@
   }
 
   function randomPiece() {
-    const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-    const color = 1 + Math.floor(Math.random() * 6);
-    return { shape, color };
+    return {
+      shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+      color: 1 + Math.floor(Math.random() * 6)
+    };
   }
 
   function refillTrayIfEmpty() {
@@ -621,13 +491,12 @@
     const cell = w / GRID;
     boardCtx.clearRect(0, 0, w, w);
 
-    // 繪製底格
     for (let r = 0; r < GRID; r++) {
       for (let c = 0; c < GRID; c++) {
         const x = c * cell;
         const y = r * cell;
         roundRectPath(boardCtx, x + 2, y + 2, cell - 4, cell - 4, 6);
-        boardCtx.fillStyle = "rgba(255, 255, 255, 0.045)";
+        boardCtx.fillStyle = "rgba(255, 255, 255, 0.05)";
         boardCtx.fill();
 
         if (board[r][c] !== 0) {
@@ -636,7 +505,6 @@
       }
     }
 
-    // 拖拉時的半透明落點預覽
     if (draggingIdx !== -1 && hoverGridPos && trayPieces[draggingIdx]) {
       const p = trayPieces[draggingIdx];
       if (canPlace(p.shape, hoverGridPos.r, hoverGridPos.c)) {
@@ -691,7 +559,6 @@
     renderTray();
   }
 
-  // ====== 4. 手指觸控與滑鼠拖拉控制（手指上方抬升避免遮擋視線） ======
   function setupDragEvents() {
     for (let i = 0; i < 3; i++) {
       const sc = document.getElementById(`slot${i}`);
@@ -759,7 +626,6 @@
       }
     }
 
-    // 抬高 68px 令手指唔會遮住方塊落點
     const left = clientX - pw / 2;
     const top = clientY - ph - 48;
     dragCanvas.style.left = `${left}px`;
@@ -777,10 +643,23 @@
 
   function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
   function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
-  function openRoomModal() { document.getElementById("roomModal").classList.add("open"); }
+  function openRoomModal() {
+    document.getElementById("roomJoinStatus").textContent = "";
+    document.getElementById("roomModal").classList.add("open");
+  }
   function closeRoomModal() { document.getElementById("roomModal").classList.remove("open"); }
   function genRoomCode() {
     document.getElementById("roomCodeDisplay").textContent = String(1000 + Math.floor(Math.random() * 9000));
+    document.getElementById("roomJoinStatus").textContent = "已產生新房號，可輸入好友房號加入";
+  }
+  function joinFriendRoom() {
+    const code = document.getElementById("joinRoomInput").value.trim();
+    if (!code) {
+      document.getElementById("roomJoinStatus").textContent = "請先輸入 4–6 位好友房號";
+      return;
+    }
+    document.getElementById("roomCodeDisplay").textContent = code;
+    document.getElementById("roomJoinStatus").textContent = `已鎖定房間 #${code} 挑戰模式（最高紀錄：${bestScore.toLocaleString()}）`;
   }
 
   function restartGame() {
@@ -793,7 +672,7 @@
   }
 
   window.addEventListener("resize", resizeCanvases);
-  applyThemeVisuals("cha");
+  applyPhotoTheme("cha");
   setupDragEvents();
   restartGame();
   setTimeout(resizeCanvases, 60);
