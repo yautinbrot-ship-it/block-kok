@@ -3,16 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Block kok - 寶石方塊</title>
+  <title>Block kok - 好友實時對戰寶石方塊</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg-photo: url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1000&q=80");
-      --overlay-top: rgba(38, 18, 10, 0.72);
-      --overlay-bot: rgba(16, 8, 6, 0.88);
+      --overlay-top: rgba(34, 15, 9, 0.74);
+      --overlay-bot: rgba(14, 7, 5, 0.9);
       --board-bg: rgba(15, 20, 34, 0.88);
       --board-border: rgba(251, 191, 36, 0.45);
-      --accent: #f59e0b;
+      --panel-bg: rgba(15, 23, 42, 0.72);
+      --modal-bg: #1e293b;
+      --sub-bg: #0f172a;
       --text: #fffbeb;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.16);
+      --cell-empty: rgba(255, 255, 255, 0.055);
+    }
+    body.light-mode {
+      --overlay-top: rgba(255, 247, 237, 0.78);
+      --overlay-bot: rgba(254, 243, 199, 0.88);
+      --board-bg: rgba(255, 255, 255, 0.92);
+      --board-border: rgba(217, 119, 6, 0.55);
+      --panel-bg: rgba(255, 255, 255, 0.85);
+      --modal-bg: #ffffff;
+      --sub-bg: #f1f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: rgba(15, 23, 42, 0.14);
+      --cell-empty: rgba(15, 23, 42, 0.065);
     }
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -40,105 +59,119 @@
       display: flex; flex-direction: column; justify-content: space-between;
     }
 
+    /* 頂部列 */
     .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .best-pill {
-      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
-      border: 1px solid rgba(251, 191, 36, 0.38);
-      border-radius: 999px; padding: 6px 13px;
-      font-size: 14px; font-weight: 800; color: #fde68a;
-      display: flex; align-items: center; gap: 6px;
+      background: var(--panel-bg); backdrop-filter: blur(8px);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 999px; padding: 6px 12px;
+      font-size: 13.5px; font-weight: 800; color: #f59e0b;
+      display: flex; align-items: center; gap: 5px;
     }
-    .top-right { display: flex; align-items: center; gap: 8px; }
-    .battle-btn {
-      border: none; border-radius: 999px; padding: 7px 14px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff; font-size: 13px; font-weight: 900;
-      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45); cursor: pointer;
-    }
-    .gear-btn {
+    .top-right { display: flex; align-items: center; gap: 6px; }
+    .icon-circle-btn {
       width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0; font-size: 17px; cursor: pointer;
+      background: var(--panel-bg); backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--text); font-size: 16px; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
+    .icon-circle-btn.music-on {
+      border-color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+    .battle-btn {
+      border: none; border-radius: 999px; padding: 7px 13px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff; font-size: 12.5px; font-weight: 900;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.45); cursor: pointer;
+    }
+    .battle-btn.connected {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+    }
 
+    /* 分數與即時好友對戰進度條 */
     .score-hero {
       text-align: center; position: relative; margin: 2px 0;
     }
     .score-num {
-      font-size: 48px; font-weight: 900; line-height: 1;
+      font-size: 46px; font-weight: 900; line-height: 1;
       letter-spacing: -1px;
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
       transition: transform 0.12s ease;
     }
-    .score-num.bump { transform: scale(1.16); color: #fde047; }
+    .score-num.bump { transform: scale(1.16); color: #f59e0b; }
     .theme-badge {
       display: inline-block; margin-top: 4px;
       padding: 3px 12px; border-radius: 8px;
       background: rgba(120, 53, 15, 0.88);
       border: 1.5px solid #fbbf24;
-      color: #fde68a; font-size: 12px; font-weight: 900;
+      color: #fde68a; font-size: 11.5px; font-weight: 900;
       letter-spacing: 1px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
     }
 
+    /* 好友實時同步對戰橫幅 */
+    .vs-banner {
+      display: none;
+      margin: 4px auto 0;
+      background: var(--panel-bg);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #10b981;
+      border-radius: 14px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vs-banner.show { display: flex; }
+
+    /* 棋盤外框 */
     .board-stage {
       width: 100%; display: flex; justify-content: center; align-items: center;
       flex: 1; min-height: 0;
     }
     .board-frame {
-      width: min(92vw, 430px);
+      width: min(92vw, 425px);
       aspect-ratio: 1 / 1;
       background: var(--board-bg);
       backdrop-filter: blur(10px);
       border-radius: 22px;
       padding: 8px;
       border: 2px solid var(--board-border);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.16);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.16);
       position: relative;
     }
-    .board-frame.shake {
-      animation: boardShake 0.24s ease;
-    }
+    .board-frame.shake { animation: boardShake 0.24s ease; }
     @keyframes boardShake {
       0%, 100% { transform: translate(0, 0); }
       25% { transform: translate(-4px, 2px); }
       50% { transform: translate(4px, -2px); }
       75% { transform: translate(-2px, -3px); }
     }
-    #boardCanvas {
-      width: 100%; height: 100%; display: block; border-radius: 14px;
-    }
+    #boardCanvas { width: 100%; height: 100%; display: block; border-radius: 14px; }
 
+    /* 底部待選方塊托盤 */
     .tray-area {
-      width: 100%;
-      height: 118px;
-      background: rgba(15, 23, 42, 0.68);
+      width: 100%; height: 116px;
+      background: var(--panel-bg);
       backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border: 1.5px solid var(--border);
       border-radius: 22px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      align-items: center;
-      padding: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      align-items: center; padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
-    .tray-slot {
-      width: 100%; height: 100%;
-      display: flex; align-items: center; justify-content: center;
-      position: relative;
-    }
-    .tray-slot canvas {
-      width: 100%; height: 100%; touch-action: none;
-    }
+    .tray-slot { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .tray-slot canvas { width: 100%; height: 100%; touch-action: none; }
 
-    #dragCanvas {
-      position: fixed; left: 0; top: 0; pointer-events: none; z-index: 999; display: none;
-    }
+    #dragCanvas { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 999; display: none; }
 
+    /* 彈窗 */
     .modal-mask {
       position: fixed; inset: 0; z-index: 1000;
       background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(6px);
@@ -147,25 +180,41 @@
     .modal-mask.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 390px;
-      background: #1e293b; color: #f8fafc;
-      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      background: var(--modal-bg); color: var(--text);
+      border: 1.5px solid rgba(251, 191, 36, 0.4);
       border-radius: 24px; padding: 18px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+      max-height: 86vh; overflow-y: auto;
     }
     .modal-title { font-size: 18px; font-weight: 900; margin-bottom: 12px; text-align: center; }
-    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .sec-label { font-size: 12px; font-weight: 800; color: var(--muted); margin: 10px 0 6px; }
+    .theme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .theme-opt {
-      border: 1.5px solid #334155; background: #0f172a; color: #f8fafc;
-      border-radius: 14px; padding: 10px 8px; font-size: 13px; font-weight: 800;
+      border: 1.5px solid var(--border); background: var(--sub-bg); color: var(--text);
+      border-radius: 13px; padding: 9px 8px; font-size: 12.5px; font-weight: 800;
       cursor: pointer; text-align: center;
     }
-    .theme-opt.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.22); color: #fde68a; }
-    .room-input {
-      width: 100%; border: 1.5px solid #475569; background: #0f172a; color: #fff;
-      border-radius: 12px; padding: 9px 12px; font-size: 15px; font-weight: 800;
-      text-align: center; letter-spacing: 3px; outline: none; margin-bottom: 10px;
+    .theme-opt.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.22); color: #f59e0b; }
+
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--sub-bg); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px 12px; margin-bottom: 8px;
+      font-size: 13.5px; font-weight: 800;
     }
-    .modal-actions { display: flex; gap: 8px; }
+    .toggle-pill {
+      border: none; border-radius: 999px; padding: 5px 12px;
+      font-size: 12px; font-weight: 900; cursor: pointer;
+      background: #334155; color: #cbd5e1;
+    }
+    .toggle-pill.on { background: #10b981; color: #ffffff; }
+
+    .room-input {
+      width: 100%; border: 1.5px solid var(--border); background: var(--sub-bg); color: var(--text);
+      border-radius: 12px; padding: 10px 12px; font-size: 16px; font-weight: 900;
+      text-align: center; letter-spacing: 4px; outline: none; margin-bottom: 8px;
+    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
     .m-btn {
       flex: 1; border: none; border-radius: 12px; padding: 11px;
       font-size: 13.5px; font-weight: 900; cursor: pointer;
@@ -182,14 +231,20 @@
     <div class="top-bar">
       <div class="best-pill">🏆 <span id="bestScoreText">0</span></div>
       <div class="top-right">
-        <button class="battle-btn" onclick="openRoomModal()">⚔️ 好友對戰</button>
-        <button class="gear-btn" onclick="openSettings()">⚙️</button>
+        <button class="icon-circle-btn" id="quickMusicBtn" title="開關激情音樂" onclick="toggleMusic()">🔇</button>
+        <button class="battle-btn" id="battleTopBtn" onclick="openRoomModal()">⚔️ 好友對戰</button>
+        <button class="icon-circle-btn" title="遊戲設定" onclick="openSettings()">⚙️</button>
       </div>
     </div>
 
     <div class="score-hero">
       <div class="score-num" id="scoreText">0</div>
       <div class="theme-badge" id="themeBadgeText">港式冰室</div>
+      <div class="vs-banner" id="vsBanner">
+        <span style="color:#fbbf24;">我方: <b id="myVsScore">0</b></span>
+        <span id="vsRoomTag" style="color:#10b981;">房間 #----</span>
+        <span style="color:#38bdf8;">好友: <b id="friendVsScore">0</b></span>
+      </div>
     </div>
 
     <div class="board-stage">
@@ -207,15 +262,36 @@
 
   <canvas id="dragCanvas"></canvas>
 
+  <!-- 完整設定彈窗 -->
   <div id="settingsModal" class="modal-mask" onclick="if(event.target===this)closeSettings()">
     <div class="modal-card">
-      <div class="modal-title">🎨 選擇主題相片背景</div>
+      <div class="modal-title">⚙️ 遊戲與外觀設定</div>
+
+      <div class="setting-row">
+        <span>🌓 介面色彩模式</span>
+        <button class="toggle-pill" id="darkModeToggle" onclick="toggleLightDark()">深色暗黑</button>
+      </div>
+      <div class="setting-row">
+        <span>🎸 激情電音背景音樂</span>
+        <button class="toggle-pill" id="musicToggle" onclick="toggleMusic()">已關閉</button>
+      </div>
+      <div class="setting-row">
+        <span>🔊 寶石消除與連擊音效</span>
+        <button class="toggle-pill on" id="sfxToggle" onclick="toggleSfx()">已開啟</button>
+      </div>
+      <div class="setting-row">
+        <span>📳 震動回饋</span>
+        <button class="toggle-pill on" id="vibToggle" onclick="toggleVib()">已開啟</button>
+      </div>
+
+      <div class="sec-label">🎨 主題背景相片</div>
       <div class="theme-grid">
         <div class="theme-opt active" data-theme="cha" onclick="selectTheme('cha', this)">🥐 港式冰室</div>
         <div class="theme-opt" data-theme="snow" onclick="selectTheme('snow', this)">⛄ 冬日雪景</div>
         <div class="theme-opt" data-theme="spring" onclick="selectTheme('spring', this)">🌸 春夏花海</div>
         <div class="theme-opt" data-theme="autumn" onclick="selectTheme('autumn', this)">🍁 金秋紅葉</div>
       </div>
+
       <div class="modal-actions">
         <button class="m-btn sec" onclick="restartGame();closeSettings()">🔄 重新開始</button>
         <button class="m-btn primary" onclick="closeSettings()">完成</button>
@@ -223,30 +299,293 @@
     </div>
   </div>
 
+  <!-- 跨手機實時好友對戰彈窗 -->
   <div id="roomModal" class="modal-mask" onclick="if(event.target===this)closeRoomModal()">
     <div class="modal-card">
-      <div class="modal-title">⚔️ 好友對戰房間</div>
-      <div style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:4px;">你嘅房間代碼</div>
-      <div style="text-align:center;font-size:28px;font-weight:900;letter-spacing:4px;color:#fbbf24;margin-bottom:10px;" id="roomCodeDisplay">2005</div>
-      <input id="joinRoomInput" class="room-input" type="text" maxlength="6" placeholder="輸入好友房號加入" />
-      <div id="roomJoinStatus" style="text-align:center;font-size:12px;color:#38bdf8;min-height:18px;margin-bottom:10px;"></div>
+      <div class="modal-title">⚔️ 跨手機實時好友對戰</div>
+      <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:4px;">你嘅專屬房間代碼（好友輸入即刻連線）</div>
+      <div style="text-align:center;font-size:30px;font-weight:900;letter-spacing:5px;color:#f59e0b;margin-bottom:10px;" id="roomCodeDisplay">連線中...</div>
+      <input id="joinRoomInput" class="room-input" type="tel" maxlength="4" placeholder="輸入好友 4 位房號" />
+      <div id="roomJoinStatus" style="text-align:center;font-size:12px;color:#10b981;min-height:18px;margin-bottom:6px;font-weight:700;"></div>
       <div class="modal-actions">
-        <button class="m-btn sec" onclick="genRoomCode()">🎲 換新房號</button>
-        <button class="m-btn primary" onclick="joinFriendRoom()">加入房號</button>
+        <button class="m-btn sec" onclick="initPeerHost(true)">🎲 換新房號</button>
+        <button class="m-btn primary" onclick="joinFriendRoom()">🚀 連線加入</button>
       </div>
+      <button class="m-btn sec" style="width:100%;margin-top:8px;" onclick="closeRoomModal()">返回遊戲</button>
     </div>
   </div>
 
+  <!-- 遊戲結束彈窗 -->
   <div id="overModal" class="modal-mask">
     <div class="modal-card" style="text-align:center;">
       <div class="modal-title">💥 棋盤已滿，無位可放！</div>
-      <div style="font-size:14px;color:#cbd5e1;margin-bottom:6px;">本局得分</div>
-      <div style="font-size:40px;font-weight:900;color:#fbbf24;margin-bottom:16px;" id="finalScoreText">0</div>
+      <div style="font-size:14px;color:var(--muted);margin-bottom:6px;">本局得分</div>
+      <div style="font-size:40px;font-weight:900;color:#f59e0b;margin-bottom:16px;" id="finalScoreText">0</div>
       <button class="m-btn primary" style="width:100%;" onclick="restartGame()">🔥 再玩一局</button>
     </div>
   </div>
 
 <script>
+  // ====== 1. 激情熱血電音 BGM + 音效引擎（Web Audio API 零外部依賴） ======
+  let audioCtx = null;
+  let musicEnabled = false;
+  let sfxEnabled = true;
+  let vibEnabled = true;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  // 138 BPM 激情熱血電子主旋律＋重低音鼓點
+  const LEAD_NOTES = [
+    329.63, 0, 329.63, 392.00, 440.00, 0, 493.88, 587.33,
+    659.25, 587.33, 493.88, 440.00, 392.00, 440.00, 493.88, 0,
+    329.63, 0, 392.00, 440.00, 523.25, 0, 587.33, 659.25,
+    783.99, 659.25, 587.33, 493.88, 659.25, 0, 659.25, 0
+  ];
+  const BASS_NOTES = [
+    82.41, 82.41, 164.81, 82.41, 98.00, 98.00, 196.00, 98.00,
+    110.00, 110.00, 220.00, 110.00, 123.47, 123.47, 246.94, 123.47
+  ];
+
+  function playKick(time) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(145, time);
+    osc.frequency.exponentialRampToValueAtTime(38, time + 0.14);
+    gain.gain.setValueAtTime(0.32, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(time);
+    osc.stop(time + 0.17);
+  }
+
+  function playHiHat(time, accent = false) {
+    if (!audioCtx) return;
+    const bufferSize = audioCtx.sampleRate * 0.04;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 7500;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(accent ? 0.11 : 0.05, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    noise.start(time);
+  }
+
+  function playSynthNote(freq, time, dur, type, vol) {
+    if (!audioCtx || !freq) return;
+    const osc = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, time);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(type === "sawtooth" ? 2100 : 750, time);
+
+    gain.gain.setValueAtTime(vol, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(time);
+    osc.stop(time + dur + 0.02);
+  }
+
+  function startBgmLoop() {
+    if (bgmTimer) return;
+    ensureAudio();
+    const stepMs = 108; // ~138 BPM 十六分音符
+    bgmTimer = setInterval(() => {
+      if (!musicEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (bgmStep % 4 === 0) playKick(now);
+      if (bgmStep % 2 === 1) playHiHat(now, bgmStep % 4 === 3);
+
+      const bassFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
+      playSynthNote(bassFreq, now, 0.12, "triangle", 0.14);
+
+      const leadFreq = LEAD_NOTES[bgmStep % LEAD_NOTES.length];
+      if (leadFreq > 0) {
+        playSynthNote(leadFreq, now, 0.16, "sawtooth", 0.085);
+      }
+      bgmStep++;
+    }, stepMs);
+  }
+
+  function stopBgmLoop() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  function updateAudioUI() {
+    const qBtn = document.getElementById("quickMusicBtn");
+    const mToggle = document.getElementById("musicToggle");
+    qBtn.textContent = musicEnabled ? "🔊" : "🔇";
+    qBtn.classList.toggle("music-on", musicEnabled);
+    mToggle.textContent = musicEnabled ? "激情開啟中" : "已關閉";
+    mToggle.classList.toggle("on", musicEnabled);
+
+    const sToggle = document.getElementById("sfxToggle");
+    sToggle.textContent = sfxEnabled ? "已開啟" : "已關閉";
+    sToggle.classList.toggle("on", sfxEnabled);
+
+    const vToggle = document.getElementById("vibToggle");
+    vToggle.textContent = vibEnabled ? "已開啟" : "已關閉";
+    vToggle.classList.toggle("on", vibEnabled);
+  }
+
+  function toggleMusic() {
+    musicEnabled = !musicEnabled;
+    if (musicEnabled) {
+      ensureAudio();
+      startBgmLoop();
+    } else {
+      stopBgmLoop();
+    }
+    updateAudioUI();
+  }
+
+  function toggleSfx() {
+    sfxEnabled = !sfxEnabled;
+    if (sfxEnabled) ensureAudio();
+    updateAudioUI();
+  }
+
+  function toggleVib() {
+    vibEnabled = !vibEnabled;
+    if (vibEnabled && navigator.vibrate) navigator.vibrate(25);
+    updateAudioUI();
+  }
+
+  function playPlaceSfx() {
+    if (!sfxEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    playSynthNote(523.25, now, 0.08, "sine", 0.16);
+    playSynthNote(659.25, now + 0.04, 0.09, "sine", 0.14);
+  }
+
+  function playClearSfx(lines) {
+    if (!sfxEnabled) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    const count = Math.min(chord.length, lines + 2);
+    for (let i = 0; i < count; i++) {
+      playSynthNote(chord[i], now + i * 0.055, 0.22, "triangle", 0.22);
+    }
+  }
+
+  // ====== 2. 跨手機實時好友對戰連線（PeerJS P2P） ======
+  let peer = null;
+  let activeConn = null;
+  let myRoomCode = "";
+  let friendScore = 0;
+
+  function initPeerHost(forceNew = false) {
+    if (typeof Peer === "undefined") {
+      document.getElementById("roomCodeDisplay").textContent = "離線模式";
+      return;
+    }
+    if (peer && !forceNew && myRoomCode) return;
+    if (peer) {
+      try { peer.destroy(); } catch (e) {}
+      peer = null;
+    }
+
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    myRoomCode = code;
+    document.getElementById("roomCodeDisplay").textContent = code;
+    document.getElementById("roomJoinStatus").textContent = "正在建立實時房間...";
+
+    peer = new Peer(`blockkok-hk-${code}`);
+    peer.on("open", () => {
+      document.getElementById("roomJoinStatus").textContent = `房間 #${code} 已就緒，等好友輸入加入`;
+    });
+    peer.on("connection", conn => {
+      bindPeerConnection(conn, code);
+    });
+    peer.on("error", () => {
+      document.getElementById("roomJoinStatus").textContent = "連線繁忙，請按「換新房號」重試";
+    });
+  }
+
+  function joinFriendRoom() {
+    const targetCode = document.getElementById("joinRoomInput").value.trim();
+    if (!/^\d{4}$/.test(targetCode)) {
+      document.getElementById("roomJoinStatus").textContent = "請輸入好友的 4 位數字房號";
+      return;
+    }
+    if (targetCode === myRoomCode) {
+      document.getElementById("roomJoinStatus").textContent = "呢個係你自己房號，請輸入對方房號";
+      return;
+    }
+    if (!peer) initPeerHost(false);
+    document.getElementById("roomJoinStatus").textContent = `正在連線至房間 #${targetCode}...`;
+    const conn = peer.connect(`blockkok-hk-${targetCode}`, { reliable: true });
+    bindPeerConnection(conn, targetCode);
+  }
+
+  function bindPeerConnection(conn, roomLabel) {
+    activeConn = conn;
+    conn.on("open", () => {
+      document.getElementById("roomJoinStatus").textContent = `✅ 已成功與好友同步連線 (#${roomLabel})！`;
+      document.getElementById("battleTopBtn").textContent = "⚔️ 對戰中";
+      document.getElementById("battleTopBtn").classList.add("connected");
+      document.getElementById("vsBanner").classList.add("show");
+      document.getElementById("vsRoomTag").textContent = `房間 #${roomLabel}`;
+      syncScoreToFriend();
+    });
+    conn.on("data", payload => {
+      if (payload && typeof payload.score === "number") {
+        friendScore = payload.score;
+        document.getElementById("friendVsScore").textContent = friendScore.toLocaleString();
+      }
+    });
+    conn.on("close", () => {
+      document.getElementById("battleTopBtn").textContent = "⚔️ 好友對戰";
+      document.getElementById("battleTopBtn").classList.remove("connected");
+      document.getElementById("roomJoinStatus").textContent = "好友已離開房間";
+    });
+  }
+
+  function syncScoreToFriend() {
+    document.getElementById("myVsScore").textContent = score.toLocaleString();
+    if (activeConn && activeConn.open) {
+      try {
+        activeConn.send({ score });
+      } catch (e) {}
+    }
+  }
+
+  // ====== 3. 外觀與主題相片切換 ======
   const PHOTO_THEMES = {
     cha: {
       name: "港式冰室",
@@ -278,6 +617,14 @@
     }
   };
 
+  function toggleLightDark() {
+    const isLight = document.body.classList.toggle("light-mode");
+    const btn = document.getElementById("darkModeToggle");
+    btn.textContent = isLight ? "亮白模式" : "深色暗黑";
+    btn.classList.toggle("on", isLight);
+    renderAll();
+  }
+
   function applyPhotoTheme(key) {
     const t = PHOTO_THEMES[key] || PHOTO_THEMES.cha;
     document.documentElement.style.setProperty("--bg-photo", t.img);
@@ -293,20 +640,14 @@
     applyPhotoTheme(key);
   }
 
-  // ====== 高質感寶石調色板 ======
+  // ====== 4. 3D 寶石方塊與消除特效 ======
   const GEM_PALETTE = [
     null,
-    // 1: 紅寶石 Ruby
     { base: "#e11d48", light: "#fda4af", bright: "#ffe4e6", deep: "#881337", facet: "rgba(255,255,255,0.34)" },
-    // 2: 橙晶石 Topaz/Amber
     { base: "#ea580c", light: "#fdba74", bright: "#ffedd5", deep: "#7c2d12", facet: "rgba(255,255,255,0.34)" },
-    // 3: 黃鑽石 Citrine
     { base: "#eab308", light: "#fef08a", bright: "#fefce8", deep: "#713f12", facet: "rgba(255,255,255,0.38)" },
-    // 4: 祖母綠 Emerald
     { base: "#059669", light: "#6ee7b7", bright: "#d1fae5", deep: "#064e3b", facet: "rgba(255,255,255,0.34)" },
-    // 5: 藍寶石 Sapphire
     { base: "#0284c7", light: "#7dd3fc", bright: "#e0f2fe", deep: "#0c4a6e", facet: "rgba(255,255,255,0.36)" },
-    // 6: 紫晶石 Amethyst
     { base: "#9333ea", light: "#d8b4fe", bright: "#f3e8ff", deep: "#581c87", facet: "rgba(255,255,255,0.36)" }
   ];
 
@@ -324,7 +665,6 @@
     ctx.closePath();
   }
 
-  // ====== 寶石立體渲染：切面火彩＋鑽石中心＋高光折射 ======
   function drawGemBlock(ctx, x, y, size, colorId, alpha = 1) {
     const gem = GEM_PALETTE[colorId] || GEM_PALETTE[1];
     const pad = Math.max(1.5, size * 0.04);
@@ -337,12 +677,10 @@
     ctx.save();
     ctx.globalAlpha = alpha;
 
-    // 1. 立體底部厚邊
     roundRectPath(ctx, bx, by + 2.5, bw, bh, rad);
     ctx.fillStyle = gem.deep;
     ctx.fill();
 
-    // 2. 寶石本體漸變
     const bodyGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
     bodyGrad.addColorStop(0, gem.light);
     bodyGrad.addColorStop(0.35, gem.base);
@@ -351,7 +689,6 @@
     ctx.fillStyle = bodyGrad;
     ctx.fill();
 
-    // 3. 寶石斜切面線條（模擬切割面）
     const cx = bx + bw / 2;
     const cy = by + (bh - 1.5) / 2;
     const inner = bw * 0.24;
@@ -369,25 +706,23 @@
     ctx.lineTo(cx + inner, cy + inner);
     ctx.stroke();
 
-    // 4. 中心鑽石菱形反光面
     ctx.beginPath();
     ctx.moveTo(cx, cy - inner * 1.15);
     ctx.lineTo(cx + inner * 1.15, cy);
     ctx.lineTo(cx, cy + inner * 1.15);
     ctx.lineTo(cx - inner * 1.15, cy);
     ctx.closePath();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // 5. 頂部亮白反光斜帶
     ctx.save();
     roundRectPath(ctx, bx + 1.5, by + 1.5, bw - 3, bh - 4.5, Math.max(4, rad - 1));
     ctx.clip();
     ctx.fillStyle = gem.bright;
-    ctx.globalAlpha = alpha * 0.45;
+    ctx.globalAlpha = alpha * 0.48;
     ctx.beginPath();
     ctx.moveTo(bx - bw * 0.2, by + bh * 0.35);
     ctx.lineTo(bx + bw * 0.65, by - bh * 0.15);
@@ -397,19 +732,17 @@
     ctx.fill();
     ctx.restore();
 
-    // 6. 外框晶體邊線
     roundRectPath(ctx, bx + 0.6, by + 0.6, bw - 1.2, bh - 2.7, rad);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.48)";
     ctx.lineWidth = 1.1;
     ctx.stroke();
 
     ctx.restore();
   }
 
-  // ====== 消除特效粒子與浮動加分文字 ======
   let particles = [];
   let floatingTexts = [];
-  let flashCells = []; // [{ r, c, color, life }]
+  let flashCells = [];
   let comboCount = 0;
   let animRaf = null;
 
@@ -422,18 +755,17 @@
       const gem = GEM_PALETTE[color] || GEM_PALETTE[1];
       const cx = c * cell + cell / 2;
       const cy = r * cell + cell / 2;
-      for (let k = 0; k < 7; k++) {
-        const angle = (Math.PI * 2 * k) / 7 + (Math.random() - 0.5) * 0.5;
-        const speed = 2.2 + Math.random() * 4.2;
+      for (let k = 0; k < 8; k++) {
+        const angle = (Math.PI * 2 * k) / 8 + (Math.random() - 0.5) * 0.5;
+        const speed = 2.4 + Math.random() * 4.5;
         particles.push({
-          x: cx,
-          y: cy,
+          x: cx, y: cy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
+          vy: Math.sin(angle) * speed - 1.6,
           size: 4 + Math.random() * 5,
           color: k % 2 === 0 ? gem.light : gem.bright,
           life: 1,
-          decay: 0.028 + Math.random() * 0.02
+          decay: 0.026 + Math.random() * 0.02
         });
       }
     });
@@ -453,6 +785,7 @@
     void frame.offsetWidth;
     frame.classList.add("shake");
 
+    if (vibEnabled && navigator.vibrate) navigator.vibrate([30, 20, 45]);
     startEffectLoop();
   }
 
@@ -460,13 +793,9 @@
     if (animRaf) return;
     const step = () => {
       let alive = false;
-
       particles.forEach(p => {
         if (p.life > 0) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.18;
-          p.life -= p.decay;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= p.decay;
           if (p.life > 0) alive = true;
         }
       });
@@ -474,8 +803,7 @@
 
       floatingTexts.forEach(ft => {
         if (ft.life > 0) {
-          ft.y += ft.vy;
-          ft.life -= 0.022;
+          ft.y += ft.vy; ft.life -= 0.022;
           if (ft.life > 0) alive = true;
         }
       });
@@ -490,18 +818,12 @@
       flashCells = flashCells.filter(fc => fc.life > 0);
 
       renderAll();
-
-      if (alive) {
-        animRaf = requestAnimationFrame(step);
-      } else {
-        animRaf = null;
-        renderAll();
-      }
+      if (alive) animRaf = requestAnimationFrame(step);
+      else { animRaf = null; renderAll(); }
     };
     animRaf = requestAnimationFrame(step);
   }
 
-  // ====== 8×8 棋盤與方塊邏輯 ======
   const GRID = 8;
   let board = Array.from({ length: GRID }, () => Array(GRID).fill(0));
   let score = 0;
@@ -639,9 +961,12 @@
       comboCount++;
       const baseLinePts = lines === 1 ? 300 : (lines === 2 ? 800 : lines * 600);
       lineBonus = baseLinePts + Math.max(0, comboCount - 1) * 150;
+      playClearSfx(lines);
       spawnClearEffects(clearedCoords, lineBonus, fullRows.length, fullCols.length);
     } else {
       comboCount = 0;
+      playPlaceSfx();
+      if (vibEnabled && navigator.vibrate) navigator.vibrate(12);
     }
 
     score += placedCells * 25 + lineBonus;
@@ -651,6 +976,7 @@
     }
     updateScoreUI();
     bumpScoreAnim();
+    syncScoreToFriend();
   }
 
   function updateScoreUI() {
@@ -664,12 +990,15 @@
     const cell = w / GRID;
     boardCtx.clearRect(0, 0, w, w);
 
+    const isLight = document.body.classList.contains("light-mode");
+    const emptyColor = isLight ? "rgba(15, 23, 42, 0.065)" : "rgba(255, 255, 255, 0.055)";
+
     for (let r = 0; r < GRID; r++) {
       for (let c = 0; c < GRID; c++) {
         const x = c * cell;
         const y = r * cell;
         roundRectPath(boardCtx, x + 2, y + 2, cell - 4, cell - 4, 6);
-        boardCtx.fillStyle = "rgba(255, 255, 255, 0.05)";
+        boardCtx.fillStyle = emptyColor;
         boardCtx.fill();
 
         if (board[r][c] !== 0) {
@@ -678,7 +1007,6 @@
       }
     }
 
-    // 消除瞬間白光閃格
     flashCells.forEach(fc => {
       boardCtx.save();
       boardCtx.globalAlpha = Math.max(0, fc.life * 0.85);
@@ -688,7 +1016,6 @@
       boardCtx.restore();
     });
 
-    // 拖拉半透明落點預覽
     if (draggingIdx !== -1 && hoverGridPos && trayPieces[draggingIdx]) {
       const p = trayPieces[draggingIdx];
       if (canPlace(p.shape, hoverGridPos.r, hoverGridPos.c)) {
@@ -709,7 +1036,6 @@
       }
     }
 
-    // 寶石碎裂粒子
     particles.forEach(p => {
       boardCtx.save();
       boardCtx.globalAlpha = Math.max(0, p.life);
@@ -724,7 +1050,6 @@
       boardCtx.restore();
     });
 
-    // 浮動加分字樣
     floatingTexts.forEach(ft => {
       boardCtx.save();
       boardCtx.globalAlpha = Math.max(0, ft.life);
@@ -778,6 +1103,7 @@
       sc.addEventListener("pointerdown", e => {
         if (!trayPieces[i]) return;
         e.preventDefault();
+        if (musicEnabled) ensureAudio();
         draggingIdx = i;
         sc.setPointerCapture(e.pointerId);
         updateDragPosition(e.clientX, e.clientY);
@@ -857,23 +1183,10 @@
   function openSettings() { document.getElementById("settingsModal").classList.add("open"); }
   function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
   function openRoomModal() {
-    document.getElementById("roomJoinStatus").textContent = "";
+    initPeerHost(false);
     document.getElementById("roomModal").classList.add("open");
   }
   function closeRoomModal() { document.getElementById("roomModal").classList.remove("open"); }
-  function genRoomCode() {
-    document.getElementById("roomCodeDisplay").textContent = String(1000 + Math.floor(Math.random() * 9000));
-    document.getElementById("roomJoinStatus").textContent = "已產生新房號，可輸入好友房號加入";
-  }
-  function joinFriendRoom() {
-    const code = document.getElementById("joinRoomInput").value.trim();
-    if (!code) {
-      document.getElementById("roomJoinStatus").textContent = "請先輸入 4–6 位好友房號";
-      return;
-    }
-    document.getElementById("roomCodeDisplay").textContent = code;
-    document.getElementById("roomJoinStatus").textContent = `已鎖定房間 #${code} 挑戰模式（最高紀錄：${bestScore.toLocaleString()}）`;
-  }
 
   function restartGame() {
     document.getElementById("overModal").classList.remove("open");
@@ -885,11 +1198,13 @@
     flashCells = [];
     trayPieces = [randomPiece(), randomPiece(), randomPiece()];
     updateScoreUI();
+    syncScoreToFriend();
     renderAll();
   }
 
   window.addEventListener("resize", resizeCanvases);
   applyPhotoTheme("cha");
+  updateAudioUI();
   setupDragEvents();
   restartGame();
   setTimeout(resizeCanvases, 60);
