@@ -28,7 +28,7 @@ jobs:
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           SDKMGR=$(find "$ANDROID_HOME" -name sdkmanager -print -quit)
           yes | "$SDKMGR" --licenses > /dev/null || true
-          yes | "$SDKMGR" "platform-tools" "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+          yes | "$SDKMGR" "platform-tools" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
 
           mkdir -p android-app/app/src/main/java/com/yautin/blockkok
           mkdir -p android-app/app/src/main/res/mipmap-mdpi
@@ -79,14 +79,14 @@ jobs:
           }
           android {
               namespace 'com.yautin.blockkok'
-              compileSdk 34
+              compileSdk 36
 
               defaultConfig {
                   applicationId "com.yautin.blockkok"
                   minSdk 24
-                  targetSdk 34
-                  versionCode 5
-                  versionName "5.0"
+                  targetSdk 36
+                  versionCode 6
+                  versionName "6.0"
               }
               signingConfigs {
                   release {
@@ -162,7 +162,7 @@ jobs:
                   getWindow().getDecorView().setSystemUiVisibility(
                       View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                       | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                      | View.SYSTEM_UI_FLAG_FULLSCREEN
+                      | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                       | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   );
 
