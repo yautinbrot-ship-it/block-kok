@@ -19,11 +19,6 @@ jobs:
           java-version: '17'
 
       - name: Build Signed APK and AAB with Custom Icon
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           rm -rf android-app output
           sudo apt-get update -qq
@@ -76,12 +71,9 @@ jobs:
           android.useAndroidX=true
           EOF
 
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > android-app/release-key.keystore
-          RESOLVED_STORE_PASS="${STORE_PASSWORD:-123456}"
-          RESOLVED_KEY_ALIAS="${KEY_ALIAS:-blockkok}"
-          RESOLVED_KEY_PASS="${KEY_PASSWORD:-123456}"
+          keytool -genkeypair -v -keystore android-app/release-key.keystore -alias blockkok -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=YauTin, OU=Game, O=TinStudio, L=HK, S=HK, C=HK"
 
-          cat << EOF > android-app/app/build.gradle
+          cat << 'EOF' > android-app/app/build.gradle
           plugins {
               id 'com.android.application'
           }
@@ -99,9 +91,9 @@ jobs:
               signingConfigs {
                   release {
                       storeFile file("../release-key.keystore")
-                      storePassword "${RESOLVED_STORE_PASS}"
-                      keyAlias "${RESOLVED_KEY_ALIAS}"
-                      keyPassword "${RESOLVED_KEY_PASS}"
+                      storePassword "123456"
+                      keyAlias "blockkok"
+                      keyPassword "123456"
                   }
               }
               buildTypes {
@@ -170,7 +162,7 @@ jobs:
                   getWindow().getDecorView().setSystemUiVisibility(
                       View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                       | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                      | View.SYSTEM_UI_FLAG_FULLSCREEN
+                      | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                       | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   );
 
