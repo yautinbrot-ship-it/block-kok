@@ -20,9 +20,15 @@ jobs:
 
       - name: Build Signed APK and AAB with Custom Icon
         run: |
+          set -e
           rm -rf android-app output
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-pil unzip curl
+
+          if [ ! -f "release-key.keystore" ]; then
+            echo "❌ 搵唔到倉庫根目錄嘅 release-key.keystore，請確認檔案名完全一致！"
+            exit 1
+          fi
 
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
@@ -71,7 +77,9 @@ jobs:
           android.useAndroidX=true
           EOF
 
-          keytool -genkeypair -v -keystore android-app/release-key.keystore -alias blockkok -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=YauTin, OU=Game, O=TinStudio, L=HK, S=HK, C=HK"
+          cp release-key.keystore android-app/release-key.keystore
+          echo "=== 驗證目前 Keystore SHA1 指紋 ==="
+          keytool -list -v -keystore android-app/release-key.keystore -storepass 123456 | grep -i "SHA1:" || true
 
           cat << 'EOF' > android-app/app/build.gradle
           plugins {
@@ -85,8 +93,8 @@ jobs:
                   applicationId "com.yautin.blockkok"
                   minSdk 24
                   targetSdk 36
-                  versionCode 6
-                  versionName "6.0"
+                  versionCode 7
+                  versionName "7.0"
               }
               signingConfigs {
                   release {
@@ -162,7 +170,7 @@ jobs:
                   getWindow().getDecorView().setSystemUiVisibility(
                       View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                       | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                      | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                      | View.SYSTEM_UI_FLAG_FULLSCREEN
                       | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                   );
 
